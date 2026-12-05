@@ -39,6 +39,7 @@ async function connect(){
   state.connected=true;
   byId("scLiveStatus").innerHTML='<span class="tag low">Backend reachable</span> '+esc(status.service)+' · LINE '+(status.lineConfigured?"configured":"not configured")+' · SMS '+(status.smsConfigured?"configured":"not configured")+' · Web Push '+(status.webPushConfigured?"configured":"not configured")+'<br><span class="muted">Storage: '+esc(status.persistence)+'</span>';
   await loadEvents();
+  if(!state.refreshTimer)state.refreshTimer=setInterval(()=>{if(state.connected&&document.visibilityState==="visible")loadEvents();},30000);
  }catch(e){state.connected=false;byId("scLiveStatus").textContent="เชื่อมต่อไม่สำเร็จ: "+e.message+" · ตรวจ URL, deployment และ token";}
 }
 function vapidBytes(base64){const pad="=".repeat((4-base64.length%4)%4);const raw=atob((base64+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
@@ -71,7 +72,7 @@ async function renderIncidentMap(events,responders){
   const patientIcon=L.divIcon({className:"",html:'<div style="background:#dc4c55;color:white;border:2px solid white;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;box-shadow:0 2px 7px #0005;font-size:15px">!</div>',iconSize:[28,28],iconAnchor:[14,14]});
   const responderIcon=L.divIcon({className:"",html:'<div style="background:#2686d8;color:white;border:2px solid white;border-radius:50%;width:25px;height:25px;display:grid;place-items:center;box-shadow:0 2px 7px #0005;font-size:13px">+</div>',iconSize:[25,25],iconAnchor:[12,12]});
   let count=0;
-  events.filter(e=>e.lat!=null&&e.lon!=null&&e.status!=="resolved").forEach(e=>{const marker=L.marker([Number(e.lat),Number(e.lon)],{icon:patientIcon}).bindPopup('<b>'+esc(e.label||"เหตุการณ์")+'</b><br>รหัส '+esc(e.patientCode)+'<br>'+esc(e.status)+'<br>'+esc(e.locationAt||"ไม่ระบุเวลา"));marker.addTo(state.map);state.map._taiLayers.push(marker);count++;});
+  events.filter(e=>e.lat!=null&&e.lon!=null&&e.status!=="resolved").forEach(e=>{const assigned=state.mapResponders.find(r=>String(r.id)===String(e.assignee)&&r.hasLocation);const nav=assigned?'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(assigned.lat+","+assigned.lon)+'&destination='+encodeURIComponent(e.lat+","+e.lon)+'&travelmode=driving">นำทางจากเจ้าหน้าที่ที่รับเหตุ ↗</a>':'<br><span>ยังไม่มีพิกัดเจ้าหน้าที่ผู้รับเหตุ</span>';const marker=L.marker([Number(e.lat),Number(e.lon)],{icon:patientIcon}).bindPopup('<b>'+esc(e.label||"เหตุการณ์")+'</b><br>รหัส '+esc(e.patientCode)+'<br>'+esc(e.status)+'<br>'+esc(e.locationAt||"ไม่ระบุเวลา")+nav);marker.addTo(state.map);state.map._taiLayers.push(marker);count++;});
   responders.filter(r=>r.hasLocation).forEach(r=>{const marker=L.marker([Number(r.lat),Number(r.lon)],{icon:responderIcon}).bindPopup('<b>ผู้ตอบสนอง '+esc(r.id)+'</b><br>'+esc(r.role||"เจ้าหน้าที่")+'<br>'+esc(r.zone||"ไม่ระบุโซน")+'<br>'+(r.available?"พร้อมรับเหตุ":"ไม่พร้อมรับเหตุ"));marker.addTo(state.map);state.map._taiLayers.push(marker);count++;});
   setTimeout(()=>state.map.invalidateSize(),100);
   if(count)fitMap();
