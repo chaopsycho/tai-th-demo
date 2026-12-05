@@ -1,0 +1,35 @@
+# TAI-TH Smart Care API (prototype integration)
+
+## Endpoints
+- `GET /api/smartcare/status` public configuration status (no personal data).
+- `POST /api/smartcare/device/ingest` wearable gateway webhook; requires `Authorization: Bearer SMARTCARE_DEVICE_TOKEN`.
+- `GET /api/smartcare/events` and operator event actions require `SMARTCARE_APP_TOKEN`.
+- `POST /api/smartcare/events` create an operator-entered event.
+- `POST /api/smartcare/events/:id/accept|progress|resolve` update dispatch status.
+- `POST /api/smartcare/responders/:id/availability` update responder availability/location.
+- `POST /api/smartcare/push/subscribe` accepts a Web Push subscription.
+
+## Wearable webhook payload
+```json
+{
+  "patientCode": "EL-001",
+  "deviceId": "vendor-device-001",
+  "type": "fall",
+  "zone": "ชุมชน A",
+  "lat": 13.7563,
+  "lon": 100.5018,
+  "telemetry": {"heartRate": 112, "spo2": 91, "battery": 74, "fallDetected": true}
+}
+```
+Supported event types: `wander`, `fall`, `heart`, `breath`, `sos`, `violence`, `offline`. Vendor integrations must map vendor-specific webhooks into this normalized schema and must validate signatures at the gateway.
+
+## Community dispatch
+Set `SMARTCARE_RESPONDERS_JSON` to an array of responders with `id`, `role`, `zone`, `available`, optional `lat`, `lon`, `lineUserId`, and `phone`. Dispatch selects an available responder by nearest coordinates when both sides have coordinates; otherwise it falls back to matching zone. Emergency events still require direct emergency-service escalation; do not wait for a community responder.
+
+## Notification providers
+- LINE Messaging API push: configure `LINE_CHANNEL_ACCESS_TOKEN` and responder `lineUserId`.
+- SMS: configure Twilio account SID, auth token, sender number, and responder phone.
+- Browser push: configure VAPID keys and subject; register subscriptions via the authenticated subscribe endpoint.
+
+## Important prototype limitations
+This version uses in-memory storage; data disappears on restart and does not support multi-instance consistency. It is not production-ready for patient data. Before clinical/community deployment add PostgreSQL persistence, user/role authentication, audit trails, encryption, retention controls, consent and ethics review, vendor webhook signature validation, monitoring, incident response, failover, and clinical validation of all alert thresholds. Wearable readings are signals for human assessment, not diagnoses. Do not automatically dispatch volunteers into violence or unsafe scenes.
