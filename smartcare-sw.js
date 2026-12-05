@@ -1,0 +1,2 @@
+self.addEventListener("push",event=>{let data={title:"TAI-TH Smart Care",body:"มีการแจ้งเตือนใหม่"};try{data={...data,...event.data.json()}}catch{};event.waitUntil(self.registration.showNotification(data.title,{body:data.body,tag:data.eventId||"tai-th-alert",data:{url:"/tai-th-demo/"}}));});
+self.addEventListener("notificationclick",event=>{event.notification.close();event.waitUntil(clients.openWindow(event.notification.data?.url||"/tai-th-demo/"));});
