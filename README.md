@@ -68,3 +68,14 @@ The Evaluation Workspace is integrated into the main demo navigation and is also
 Features include pseudonymous participant registry, baseline/post/month 1/3/6/12 assessments, AI-MI session tracking, MI quality review, basic data-quality checks, and CSV/JSON exports.
 
 **Demo safety:** This is a browser-local prototype using localStorage. Use synthetic/demo data and fictional Study IDs only. Do not enter identifiable or sensitive research participant information. It is not a secure research database or clinical decision system. Automated MI counts are descriptive proxies, not validated MI fidelity measures.
+
+
+## TAI-TH v0.8 — Realtime AI Voice Agent
+
+The AI Counseling Center now includes a real speech-to-speech voice path using OpenAI Realtime over WebRTC. The browser obtains a short-lived client secret from the Node.js backend; the permanent API key remains server-side. Thai voice instructions apply MI/OARS and adapt the conversation to the selected Stage of Change. The configured voice preset is `ash`.
+
+**Deployment is separate from GitHub Pages.** GitHub Pages hosts only the static frontend. Deploy `server.mjs` to a Node.js host, set `OPENAI_API_KEY`, `OPENAI_REALTIME_MODEL`, `OPENAI_REALTIME_VOICE`, and `ALLOWED_ORIGIN`, then set `window.TAI_TH_API_BASE` in `index.html` to the deployed API origin. See [Realtime voice deployment guide](./docs/REALTIME_VOICE_DEPLOYMENT.md) and [Render Blueprint](./render.yaml).
+
+**Privacy:** TAI-TH does not persist voice audio or transcript to its server or browser storage; transcript captions exist only in page memory. Audio is transmitted to OpenAI for processing, so review applicable provider data controls, institutional ethics approval, and consent before real participant use. The Evaluation Workspace remains a separate localStorage demo and must not contain real participant/clinical data.
+
+The voice agent is a research prototype, not a clinical service. Safety prompts and phrase screening are not validated clinical assessments; human escalation, authentication, monitoring, and privacy/security review are required before field deployment.
