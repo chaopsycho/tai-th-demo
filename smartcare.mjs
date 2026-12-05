@@ -19,29 +19,30 @@ async function ensureSchema() {
       level TEXT NOT NULL, zone TEXT, lat DOUBLE PRECISION, lon DOUBLE PRECISION,
       telemetry JSONB, source TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL,
       location_at TIMESTAMPTZ, accuracy_m DOUBLE PRECISION,
-      status TEXT NOT NULL, assignee TEXT, notification_results JSONB,
+      status TEXT NOT NULL, assignee TEXT, notification_results JSONB, dispatch_history JSONB,
       resolved_at TIMESTAMPTZ
     );
     ALTER TABLE tai_smartcare_events ADD COLUMN IF NOT EXISTS location_at TIMESTAMPTZ;
     ALTER TABLE tai_smartcare_events ADD COLUMN IF NOT EXISTS accuracy_m DOUBLE PRECISION;
+    ALTER TABLE tai_smartcare_events ADD COLUMN IF NOT EXISTS dispatch_history JSONB;
     CREATE INDEX IF NOT EXISTS tai_smartcare_events_created_idx ON tai_smartcare_events(created_at DESC);
   `);
   await schemaPromise;
 }
 function fromRow(r) {
-  return {id:r.id,patientCode:r.patient_code,type:r.event_type,level:r.level,zone:r.zone,lat:r.lat,lon:r.lon,telemetry:r.telemetry,source:r.source,createdAt:new Date(r.created_at).toISOString(),locationAt:r.location_at?new Date(r.location_at).toISOString():null,accuracyM:r.accuracy_m==null?null:Number(r.accuracy_m),status:r.status,assignee:r.assignee,notificationResults:r.notification_results||[],resolvedAt:r.resolved_at||null};
+  return {id:r.id,patientCode:r.patient_code,type:r.event_type,level:r.level,zone:r.zone,lat:r.lat,lon:r.lon,telemetry:r.telemetry,source:r.source,createdAt:new Date(r.created_at).toISOString(),locationAt:r.location_at?new Date(r.location_at).toISOString():null,accuracyM:r.accuracy_m==null?null:Number(r.accuracy_m),status:r.status,assignee:r.assignee,notificationResults:r.notification_results||[],dispatchHistory:r.dispatch_history||[],resolvedAt:r.resolved_at||null};
 }
 async function saveEvent(e) {
   if (!pool) { events.unshift(e); return; }
   await pool.query(`INSERT INTO tai_smartcare_events
-    (id,patient_code,event_type,level,zone,lat,lon,telemetry,source,created_at,location_at,accuracy_m,status,assignee,notification_results)
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
-    [e.id,e.patientCode,e.type,e.level,e.zone,e.lat,e.lon,e.telemetry,e.source,e.createdAt,e.locationAt||null,e.accuracyM??null,e.status,e.assignee,JSON.stringify(e.notificationResults||[])]);
+    (id,patient_code,event_type,level,zone,lat,lon,telemetry,source,created_at,location_at,accuracy_m,status,assignee,notification_results,dispatch_history)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+    [e.id,e.patientCode,e.type,e.level,e.zone,e.lat,e.lon,e.telemetry,e.source,e.createdAt,e.locationAt||null,e.accuracyM??null,e.status,e.assignee,JSON.stringify(e.notificationResults||[]),JSON.stringify(e.dispatchHistory||[])]);
 }
 async function updateEvent(e) {
   if (!pool) return;
-  await pool.query(`UPDATE tai_smartcare_events SET status=$2,assignee=$3,notification_results=$4,resolved_at=$5 WHERE id=$1`,
-    [e.id,e.status,e.assignee,JSON.stringify(e.notificationResults||[]),e.resolvedAt||null]);
+  await pool.query(`UPDATE tai_smartcare_events SET status=$2,assignee=$3,notification_results=$4,resolved_at=$5,dispatch_history=$6 WHERE id=$1`,
+    [e.id,e.status,e.assignee,JSON.stringify(e.notificationResults||[]),e.resolvedAt||null,JSON.stringify(e.dispatchHistory||[])]);
 }
 async function getEvent(id) {
   if (!pool) return events.find(e=>e.id===id);
@@ -98,14 +99,19 @@ function distanceKm(a,b) {
   const q=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
   return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));
 }
-function nearestResponder(event) {
-  const candidates=responders.filter(r=>r.available===true && r.active!==false);
-  if (!candidates.length) return null;
-  const located=candidates.filter(r=>validCoord(r.lat)&&validCoord(r.lon));
-  if (event.lat==null || event.lon==null || !located.length) {
-    return candidates.find(r=>r.zone && event.zone && r.zone===event.zone) || candidates[0];
-  }
-  return located.sort((a,b)=>distanceKm(event,a)-distanceKm(event,b))[0];
+function rankedResponders(event,excluded=[]) {
+ const pool=responders.filter(r=>r.available===true&&r.active!==false&&!excluded.includes(String(r.id)));
+ if(event.lat==null||event.lon==null)return pool.filter(r=>event.zone&&r.zone===event.zone).map(r=>({...r,distanceKm:null,matchMethod:"same_zone"}));
+ return pool.filter(r=>validLat(Number(r.lat))&&validLon(Number(r.lon))).map(r=>({...r,distanceKm:distanceKm(event,{lat:Number(r.lat),lon:Number(r.lon)}),matchMethod:"nearest_gps"})).sort((x,y)=>x.distanceKm-y.distanceKm);
+}
+async function dispatchNext(event) {
+ const excluded=(event.dispatchHistory||[]).map(x=>String(x.responderId));
+ const r=rankedResponders(event,excluded)[0];
+ if(!r)return {responder:null,notificationResults:[],reason:"no_available_responder"};
+ event.assignee=r.id;const sent=await notify(event,r);
+ event.dispatchHistory=[...(event.dispatchHistory||[]),{responderId:r.id,at:new Date().toISOString(),distanceKm:r.distanceKm,method:r.matchMethod,notificationResults:sent}];
+ event.notificationResults=[...(event.notificationResults||[]),...sent.map(x=>({...x,responderId:r.id}))];event.status="notified";
+ return {responder:r,notificationResults:sent,reason:sent.some(x=>x.ok)?"notification_sent":"notification_not_confirmed"};
 }
 async function notify(event, responder) {
   const tasks=[];
@@ -131,7 +137,7 @@ async function notify(event, responder) {
   return Promise.all(tasks);
 }
 function cleanEvent(e) {
-  return {id:e.id,patientCode:e.patientCode,type:e.type,label:labels[e.type],level:e.level,zone:e.zone||null,lat:e.lat??null,lon:e.lon??null,locationAt:e.locationAt||null,accuracyM:e.accuracyM??null,createdAt:e.createdAt,status:e.status,assignee:e.assignee||null,source:e.source,telemetry:e.telemetry||null,notificationResults:e.notificationResults||[]};
+  return {id:e.id,patientCode:e.patientCode,type:e.type,label:labels[e.type],level:e.level,zone:e.zone||null,lat:e.lat??null,lon:e.lon??null,locationAt:e.locationAt||null,accuracyM:e.accuracyM??null,createdAt:e.createdAt,status:e.status,assignee:e.assignee||null,source:e.source,telemetry:e.telemetry||null,notificationResults:e.notificationResults||[],dispatchHistory:e.dispatchHistory||[]};
 }
 
 export async function handleSmartCare(req,res) {
@@ -176,12 +182,8 @@ export async function handleSmartCare(req,res) {
         const locationAt=locationTimestamp(value("timestamp","server.timestamp","position.timestamp"),new Date().toISOString());
         const accuracyRaw=Number(value("position.accuracy","position.accuracy.horizontal","accuracy"));
         const event={id:crypto.randomUUID(),patientCode:String(mapping.patientCode).toUpperCase(),deviceId:ident,type,level:levels[type],zone:String(mapping.zone||"").slice(0,80),lat:validLat(lat)&&validLon(lon)?lat:null,lon:validCoord(lat)&&validCoord(lon)?lon:null,locationAt:validCoord(lat)&&validCoord(lon)?locationAt:null,accuracyM:Number.isFinite(accuracyRaw)&&accuracyRaw>=0?accuracyRaw:null,telemetry,source:"flespi-wonlex",createdAt:new Date().toISOString(),status:"pending",assignee:null};
-        const responder=nearestResponder(event);
-        if(responder){event.assignee=responder.id;event.status="assigned";}
-        await saveEvent(event);
-        event.notificationResults=await notify(event,responder);
-        await updateEvent(event);
-        results.push({accepted:true,alarm:true,event:cleanEvent(event),dispatch:responder?{responderId:responder.id}:null});
+        await saveEvent(event);const dispatch=await dispatchNext(event);await updateEvent(event);
+        results.push({accepted:true,alarm:true,event:cleanEvent(event),dispatch:dispatch.responder?{responderId:dispatch.responder.id,distanceKm:dispatch.responder.distanceKm,method:dispatch.responder.matchMethod}:null,dispatchReason:dispatch.reason});
       }
       return reply(res,202,{ok:true,results});
     } catch(e) { return reply(res,400,{error:e.message==="Payload too large"?e.message:"Invalid Flespi payload"}); }
@@ -202,12 +204,8 @@ export async function handleSmartCare(req,res) {
       }:null;
       if (b.lat!=null&&!validCoord(b.lat)||b.lon!=null&&!validCoord(b.lon)) return reply(res,400,{error:"Invalid coordinates"});
       const event={id:crypto.randomUUID(),patientCode,deviceId,type,level:levels[type],zone:String(b.zone||"").slice(0,80),lat:b.lat??null,lon:b.lon??null,locationAt:b.lat!=null&&b.lon!=null?locationTimestamp(b.locationAt,new Date().toISOString()):null,accuracyM:Number.isFinite(b.accuracyM)&&b.accuracyM>=0?b.accuracyM:null,telemetry,source:"wearable",createdAt:new Date().toISOString(),status:"pending",assignee:null};
-      const responder=nearestResponder(event);
-      if (responder) {event.assignee=responder.id;event.status="assigned";}
-      await saveEvent(event);
-      event.notificationResults=await notify(event,responder);
-      await updateEvent(event);
-      return reply(res,202,{event:cleanEvent(event),dispatch:responder?{responderId:responder.id,method:validCoord(responder.lat)&&event.lat!=null?"nearest GPS":"zone/availability fallback"}:null,notifications:event.notificationResults});
+      await saveEvent(event);const dispatch=await dispatchNext(event);await updateEvent(event);
+      return reply(res,202,{event:cleanEvent(event),dispatch:dispatch.responder?{responderId:dispatch.responder.id,distanceKm:dispatch.responder.distanceKm,method:dispatch.responder.matchMethod}:null,dispatchReason:dispatch.reason});
     } catch(e) { return reply(res,400,{error:e.message==="Payload too large"?e.message:"Invalid JSON payload"}); }
   }
   if (!authorized(req,appToken)) return reply(res,401,{error:"Operator authentication required"});
@@ -217,11 +215,16 @@ export async function handleSmartCare(req,res) {
       const b=await body(req),patientCode=String(b.patientCode||"").trim().toUpperCase(),type=String(b.type||"").trim();
       if (!/^[A-Z0-9-]{3,24}$/.test(patientCode)||(!urgentTypes.has(type)&&type!=="offline")) return reply(res,400,{error:"Invalid patientCode or event type"});
       const event={id:crypto.randomUUID(),patientCode,type,level:levels[type],zone:String(b.zone||"").slice(0,80),lat:null,lon:null,telemetry:null,source:"operator",createdAt:new Date().toISOString(),status:"pending",assignee:null};
-      const responder=nearestResponder(event);
-      if(responder){event.assignee=responder.id;event.status="assigned";}
-      await saveEvent(event);event.notificationResults=await notify(event,responder);await updateEvent(event);
-      return reply(res,201,{event:cleanEvent(event),dispatch:responder?{responderId:responder.id}:null,notifications:event.notificationResults});
+      await saveEvent(event);const dispatch=await dispatchNext(event);await updateEvent(event);
+      return reply(res,201,{event:cleanEvent(event),dispatch:dispatch.responder?{responderId:dispatch.responder.id,distanceKm:dispatch.responder.distanceKm,method:dispatch.responder.matchMethod}:null,dispatchReason:dispatch.reason});
     } catch { return reply(res,400,{error:"Invalid JSON payload"}); }
+  }
+  const escalation=path.match(/^\/api\/smartcare\/events\/([a-f0-9-]+)\/escalate$/i);
+  if(req.method==="POST"&&escalation){
+    const event=await getEvent(escalation[1]);if(!event)return reply(res,404,{error:"Event not found"});
+    if(["accepted","in_progress","resolved"].includes(event.status))return reply(res,409,{error:"Event already accepted or closed"});
+    const dispatch=await dispatchNext(event);await updateEvent(event);
+    return reply(res,200,{event:cleanEvent(event),dispatch:dispatch.responder?{responderId:dispatch.responder.id,distanceKm:dispatch.responder.distanceKm,method:dispatch.responder.matchMethod}:null,dispatchReason:dispatch.reason});
   }
   const match=path.match(/^\/api\/smartcare\/events\/([a-f0-9-]+)\/(accept|progress|resolve)$/i);
   if (req.method==="POST" && match) {
