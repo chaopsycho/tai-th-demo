@@ -54,6 +54,28 @@ function referralScreen(message) {
   return { required:false, level:"none", message:"" };
 }
 
+async function moderationReferral(message) {
+  try {
+    const response = await fetch("https://api.openai.com/v1/moderations", {
+      method:"POST",
+      headers:{ "authorization":`Bearer ${API_KEY}`, "content-type":"application/json" },
+      body:JSON.stringify({ model:"omni-moderation-latest", input:message })
+    });
+    if (!response.ok) return null;
+    const result = await response.json();
+    const categories = result.results?.[0]?.categories || {};
+    const selfHarmFlag = Object.entries(categories).some(([key, value]) => key.startsWith("self-harm") && value === true);
+    if (selfHarmFlag) return {
+      required:true,
+      level:"urgent",
+      message:"ข้อความนี้อาจเกี่ยวข้องกับการทำร้ายตนเองหรือความคิดฆ่าตัวตาย โปรดติดต่อบุคลากรสุขภาพหรือคนที่ไว้ใจได้ทันที อย่าอยู่ลำพัง หากมีอันตรายใกล้เกิดขึ้น ให้ไปห้องฉุกเฉินหรือโทรบริการฉุกเฉินในพื้นที่ ระบบนี้ไม่สามารถประเมินหรือช่วยเหลือเหตุฉุกเฉินแทนคนจริงได้"
+    };
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || "";
   if (ALLOWED_ORIGIN && origin && origin !== ALLOWED_ORIGIN) return json(res, 403, { error:"Origin not allowed" });
@@ -79,7 +101,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     const history = Array.isArray(body.history) ? body.history.slice(-12).filter(item => item && ["user","assistant"].includes(item.role) && typeof item.content === "string").map(item => ({ role:item.role, content:item.content.slice(0,3000) })) : [];
-    const referral = referralScreen(message);
+    const referral = referralScreen(message) || await moderationReferral(message);
     if (referral.required) return json(res, 200, {
       reply:"ขอบคุณที่บอกเรื่องสำคัญนี้กับผมนะครับ ตอนนี้ความปลอดภัยและการได้รับความช่วยเหลือจากคนจริงสำคัญกว่าการคุยเรื่องการเลิกบุหรี่ โปรดทำตามคำแนะนำการส่งต่อด้านล่างทันที",
       referral,
