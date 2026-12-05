@@ -570,7 +570,7 @@ function taiCommonUpsert(caseCode,patch,source){
 }
 function taiCommonRows(){
  const fields=["case_code","age_band","sex","bullying_victim","bullying_perpetrator","bullying_witness","cyberbullying_victim","cyberbullying_perpetrator","cyberbullying_witness","bullying_impact","bullying_safety","bullying_severe","bullying_support","ace_count","depression_score","anxiety_score","stress_score","self_harm_item9_positive","tobacco_status","tobacco_product","tobacco_days_30d","cigarettes_per_day","vape_days_30d","vape_quantity_per_day","stage_of_change","substance_type","substance_frequency","sexual_risk","weapon_carrying","fighting_frequency","fight_safety","trusted_adult","peer_exposure","craving_level","complex_needs","urgent_safety_flag","tobacco_triage_color","record_status","source_modules","last_updated"];
- const records=Object.values(window.TAI_TH_COMMON_STORE?.records||{});
+ const records=Object.values(window.TAI_TH_COMMON_STORE?.records||{}).filter(r=>["submitted","screened"].includes(r.record_status));
  return {headers:fields,records:records.map(r=>fields.map(k=>Array.isArray(r[k])?r[k].join("|"):r[k]??""))};
 }
 function wbLoadTAICommon(){const d=taiCommonRows();if(!d.records.length){alert("ยังไม่มีเคสจากโมดูลใน Browser session นี้ · กรุณาบันทึก Input Data หรือประเมิน Youth Tobacco Care ก่อน");return}wbSetData([d.headers,...d.records],"TAI-TH_common_cohort_session.csv");$("wbDrop").insertAdjacentHTML("beforeend",'<p class="wb-muted">Imported from '+d.records.length+' pseudonymous cases · shared TAI-TH session store</p>')}
@@ -604,7 +604,7 @@ function syncYouthLiveState(){
  age_band:ageRaw||undefined,sex:$("in_sex")?.value||undefined,
  bullying_victim:$("in_bully_victim")?.value,bullying_perpetrator:$("in_bully_perp")?.value,bullying_witness:$("in_bully_witness")?.value,
  cyberbullying_victim:$("in_cyber_victim")?.value,cyberbullying_perpetrator:$("in_cyber_perp")?.value,cyberbullying_witness:$("in_cyber_witness")?.value,
- bullying_impact:$("in_bully_impact")?.value,bullying_safety:$("in_bully_safety")?.value,bullying_severe:$("in_bully_severe")?.value,
+ bullying_impact:$("in_bully_impact")?.value,bullying_safety:$("in_bully_safety")?.value,bullying_severe:$("in_bully_severe")?.value,bullying_support:$("in_bully_support")?.value,
  ace_count:$("in_ace")?.value,depression_score:$("in_9q")?.value,anxiety_score:$("in_gad7")?.value,stress_score:$("in_st5")?.value,
  self_harm_item9_positive:coSelfHarmFlag?1:0,tobacco_status:({0:"never",1:"ever",2:"current",3:"current",4:"current"})[Number($("in_tobacco")?.value)],tobacco_product:({0:"none",1:"none",2:"cigarette",3:"vape",4:"dual"})[Number($("in_tobacco")?.value)],tobacco_days_30d:([2,4].includes(Number($("in_tobacco")?.value))?$("in_usedays")?.value:undefined),
  vape_days_30d:([3,4].includes(Number($("in_tobacco")?.value))?$("in_usedays")?.value:undefined),cigarettes_per_day:$("in_cigday")?.value,vape_quantity_per_day:$("in_vapeday")?.value,stage_of_change:$("in_stage")?.value,
