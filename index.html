@@ -906,8 +906,9 @@ function wbClear(){wbData=null;wbSchemaMap={};wbHarmonized=null;$("wbFile").valu
 (function(){
 let taiIntelRows=[];
 const provinces=["Nakhon Ratchasima","Khon Kaen","Ubon Ratchathani","Buriram","Surin","Chaiyaphum"];
-function rand(){return Math.random()}
+let taiIntelSeed=20261205;function rand(){let t=taiIntelSeed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 function taiIntelGenerate(){
+ taiIntelSeed=20261205;
  taiIntelRows=Array.from({length:1200},(_,i)=>{
   const age=13+Math.floor(rand()*7),province=provinces[Math.floor(rand()*provinces.length)];
   const bullying=rand()<.24?1:0,distress=Math.max(0,Math.min(10,Math.round((rand()*5)+(bullying?2.8:0)+(rand()<.12?2:0))));
@@ -958,6 +959,6 @@ function taiIntelExport(){
  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download="TAI-TH_synthetic_demo_1200.csv";a.click();URL.revokeObjectURL(url);
 }
 window.taiIntelGenerate=taiIntelGenerate;window.taiIntelRun=taiIntelRun;window.taiIntelExport=taiIntelExport;
-taiIntelGenerate();
+taiIntelGenerate();taiIntelRun();
 })();
 </script>
