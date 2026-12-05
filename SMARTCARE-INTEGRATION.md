@@ -6,6 +6,7 @@
 - `GET /api/smartcare/events` and operator event actions require `SMARTCARE_APP_TOKEN`.
 - `POST /api/smartcare/events` create an operator-entered event.
 - `POST /api/smartcare/events/:id/accept|progress|resolve` update dispatch status.
+- `POST /api/smartcare/events/:id/escalate` notify the next eligible responder who has not already been contacted for this event.
 - `POST /api/smartcare/responders/:id/availability` update responder availability/location.
 - `POST /api/smartcare/push/subscribe` accepts a Web Push subscription.
 
@@ -24,7 +25,7 @@
 Supported event types: `wander`, `fall`, `heart`, `breath`, `sos`, `violence`, `offline`. Vendor integrations must map vendor-specific webhooks into this normalized schema and must validate signatures at the gateway.
 
 ## Community dispatch
-Set `SMARTCARE_RESPONDERS_JSON` to an array of responders with `id`, `role`, `zone`, `available`, optional `lat`, `lon`, `lineUserId`, and `phone`. Dispatch selects an available responder by nearest coordinates when both sides have coordinates; otherwise it falls back to matching zone. Emergency events still require direct emergency-service escalation; do not wait for a community responder.
+Set `SMARTCARE_RESPONDERS_JSON` to an array of responders with `id`, `role`, `zone`, `available`, optional `lat`, `lon`, `lineUserId`, and `phone`. Keep coordinates current through the responder availability/location endpoint; stale responder coordinates should be treated as unavailable operationally. Dispatch ranks active, available responders by straight-line GPS distance when both the incident and responder have coordinates. If the incident has no GPS fix, it only considers available responders in the same zone; it does not silently choose a random responder elsewhere. The selected responder is notified through configured LINE, SMS, and/or browser push channels. The event records dispatch attempts and notification-provider results. If there is no acceptance, an authenticated operator can call `POST /api/smartcare/events/:id/escalate` or use the 'แจ้งคนถัดไป' control to contact the next eligible responder without repeating prior attempts. The displayed distance is straight-line distance, not road distance or ETA. Emergency events still require direct emergency-service escalation; do not wait for a community responder.
 
 ## Notification providers
 - LINE Messaging API push: configure `LINE_CHANNEL_ACCESS_TOKEN` and responder `lineUserId`.
