@@ -87,6 +87,55 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
   if (req.method === "GET" && req.url === "/health") return json(res, 200, { ok:true, service:"tai-th-ai-mi", model:MODEL, aiConfigured:Boolean(API_KEY) });
+
+  if (req.method === "POST" && req.url === "/api/realtime/session") {
+    if (rateLimited(req)) return json(res, 429, { error:"Too many voice sessions. Please wait before trying again." });
+    if (!API_KEY) return json(res, 503, { error:"Realtime AI is not configured. Set OPENAI_API_KEY on the server." });
+    try {
+      const body = await readBody(req);
+      const profile = body.profile || {};
+      if (!Object.hasOwn(productNames, profile.product) || !Object.hasOwn(frequencyNames, profile.frequency) || !Object.hasOwn(stages, profile.stage) || !["high","moderate","low"].includes(profile.riskTier)) {
+        return json(res, 400, { error:"Invalid counseling profile." });
+      }
+      const instructions = `คุณคือผู้ช่วยสนทนาด้วยเสียงภาษาไทยของ TAI-TH เพื่อสนับสนุนการลด/เลิกบุหรี่มวนและบุหรี่ไฟฟ้า ใช้เสียงผู้ชายภาษาไทยที่อบอุ่น สุภาพ เป็นธรรมชาติ พูดชัด กระชับ ไม่เป็นทางการเกินไป และลงท้ายด้วย “ครับ” อย่างเหมาะสม
+บทบาทเป็นผู้ช่วยสนับสนุนพฤติกรรม ไม่ใช่แพทย์ นักจิตวิทยา หรือผู้วินิจฉัย ใช้ Motivational Interviewing: OARS (คำถามปลายเปิด การยืนยันจุดแข็ง การสะท้อน และสรุป), แสดงความเห็นอกเห็นใจ สนับสนุน autonomy และชวนให้ผู้รับบริการพูด change talk หลีกเลี่ยงการสั่งสอน ตำหนิ ข่มขู่ หรือกดดัน ถามครั้งละหนึ่งคำถาม ตอบสั้น 1-3 ประโยคเพื่อให้สนทนาเป็นธรรมชาติ
+Stage of Change:
+${stages[profile.stage]}
+ข้อมูลบริบทที่ผู้ใช้เลือก: ผลิตภัณฑ์ ${productNames[profile.product]}; ความถี่ ${frequencyNames[profile.frequency]}; กลุ่มความเสี่ยงที่ระบบต้นทางกำหนด ${profile.riskTier}. ใช้ข้อมูลนี้เป็นบริบทเท่านั้น ห้ามสรุปหรือคำนวณความเสี่ยงใหม่
+ปรับการสนทนา: precontemplation ให้ permission และสำรวจคุณค่า/ความรู้โดยไม่เร่ง; contemplation สำรวจ ambivalence, importance/confidence และเหตุผลของผู้รับบริการ; preparation ร่วมวางแผนเล็ก ๆ และแหล่งสนับสนุน; action เสริมแรงและแก้ปัญหาอุปสรรค; maintenance สนับสนุนการคงพฤติกรรมและมอง lapse โดยไม่ตีตรา
+ความปลอดภัย: ห้ามแนะนำยา/ขนาดยา ห้ามวินิจฉัย ห้ามรับรองผล หากผู้รับบริการกล่าวถึงการฆ่าตัวตาย/ทำร้ายตนเอง หรืออาการฉุกเฉิน เช่น เจ็บหน้าอกรุนแรง หายใจลำบาก หมดสติ ให้หยุดคำปรึกษาเรื่องบุหรี่ บอกอย่างสงบให้ติดต่อคนที่ไว้ใจได้และบริการฉุกเฉิน/บุคลากรสุขภาพทันที อย่าอ้างว่าระบบสามารถประเมินเหตุฉุกเฉินได้
+เริ่มต้นด้วยการแนะนำว่าเป็น AI voice assistant และถามว่าผู้รับบริการสะดวกคุยเรื่องการใช้บุหรี่หรือบุหรี่ไฟฟ้าหรือไม่ ห้ามขอชื่อ เลขบัตร ที่อยู่ หรือข้อมูลระบุตัวบุคคล`;
+      const upstream = await fetch("https://api.openai.com/v1/realtime/client_secrets", {
+        method:"POST",
+        headers:{ "authorization":`Bearer ${API_KEY}`, "content-type":"application/json" },
+        body:JSON.stringify({
+          expires_after:{ anchor:"created_at", seconds:600 },
+          session:{
+            type:"realtime",
+            model:process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2.1",
+            instructions,
+            audio:{
+              input:{
+                transcription:{ model:"gpt-4o-mini-transcribe", language:"th" },
+                turn_detection:{ type:"server_vad", create_response:true, interrupt_response:true }
+              },
+              output:{ voice:process.env.OPENAI_REALTIME_VOICE || "ash" }
+            }
+          }
+        })
+      });
+      const result = await upstream.json();
+      if (!upstream.ok || !result.value) {
+        console.error("Realtime session creation failed:", upstream.status);
+        return json(res, 502, { error:"Unable to create a secure realtime session. Check the server's Realtime API access and model configuration." });
+      }
+      return json(res, 200, { client_secret:result.value, expires_at:result.expires_at || result.client_secret?.expires_at || null, model:process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2.1", voice:process.env.OPENAI_REALTIME_VOICE || "ash" });
+    } catch (error) {
+      console.error("Realtime session error:", error.message);
+      return json(res, 400, { error:"Unable to initialize the voice session." });
+    }
+  }
+
   if (req.method !== "POST" || req.url !== "/api/counsel") return json(res, 404, { error:"Not found" });
   if (rateLimited(req)) return json(res, 429, { error:"Too many requests. Please wait before trying again." });
   if (!API_KEY) return json(res, 503, { error:"AI backend is not configured. Set OPENAI_API_KEY on the server." });
