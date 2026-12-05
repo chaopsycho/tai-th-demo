@@ -1,0 +1,49 @@
+(()=>{
+const byId=id=>document.getElementById(id);
+const state={base:"https://tai-th-api.onrender.com",token:sessionStorage.getItem("taiSmartCareToken")||"",connected:false};
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function panel(){
+ const section=byId("smartcare");if(!section||byId("scLivePanel"))return;
+ const el=document.createElement("div");el.id="scLivePanel";el.className="card";el.style.marginTop="15px";
+ el.innerHTML='<div class="cardtitle">Live Integration Gateway · Wearable / Alerts / Dispatch</div><div class="carddesc">เชื่อม Backend จริงเมื่อผู้ดูแลระบบตั้งค่า API และ credentials แล้ว</div><div class="grid two"><div class="field"><label>Backend API URL</label><input id="scApiBase" value="'+esc(state.base)+'" placeholder="https://your-api.onrender.com"></div><div class="field"><label>Operator API token (เก็บเฉพาะ session นี้)</label><input id="scApiToken" type="password" autocomplete="off" placeholder="ใส่ token จากผู้ดูแลระบบ"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="scConnect">ตรวจสอบการเชื่อมต่อ</button><button class="btn" id="scRefresh">โหลดคิวเหตุการณ์จริง</button></div><div id="scLiveStatus" class="note">ยังไม่ได้เชื่อมต่อ Backend · หน้า Simulation เดิมยังทำงานแยกต่างหาก</div><div id="scLiveEvents" style="overflow:auto;margin-top:10px"></div><div class="disclaimer" style="margin-top:12px">ข้อจำกัดความปลอดภัย: Backend รุ่นนี้เก็บเหตุการณ์ในหน่วยความจำ จึงยังไม่ใช่ระบบเวชระเบียนหรือระบบ production ที่มีฐานข้อมูลถาวร/การยืนยันตัวตนรายบุคคล การใช้จริงต้องเพิ่มฐานข้อมูลถาวร, login/role, audit log, encryption, consent และการทดสอบอุปกรณ์/การแจ้งเตือน</div>';
+ section.insertBefore(el,section.lastElementChild);
+ byId("scApiBase").value=state.base;byId("scApiToken").value=state.token;
+ byId("scConnect").addEventListener("click",connect);
+ byId("scRefresh").addEventListener("click",loadEvents);
+}
+async function api(path,options={}){
+ const base=byId("scApiBase").value.trim().replace(/\/$/,"");
+ const token=byId("scApiToken").value.trim();
+ const response=await fetch(base+path,{...options,headers:{"content-type":"application/json","authorization":"Bearer "+token,...(options.headers||{})}});
+ const data=await response.json().catch(()=>({error:"Invalid server response"}));
+ if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+ return data;
+}
+async function connect(){
+ state.base=byId("scApiBase").value.trim().replace(/\/$/,"");state.token=byId("scApiToken").value.trim();sessionStorage.setItem("taiSmartCareToken",state.token);
+ try{
+  const status=await fetch(state.base+"/api/smartcare/status").then(r=>r.json());
+  if(!status.ok)throw new Error("Backend status unavailable");
+  state.connected=true;
+  byId("scLiveStatus").innerHTML='<span class="tag low">Backend reachable</span> '+esc(status.service)+' · LINE '+(status.lineConfigured?"configured":"not configured")+' · SMS '+(status.smsConfigured?"configured":"not configured")+' · Web Push '+(status.webPushConfigured?"configured":"not configured")+'<br><span class="muted">Storage: '+esc(status.persistence)+'</span>';
+  await loadEvents();
+ }catch(e){state.connected=false;byId("scLiveStatus").textContent="เชื่อมต่อไม่สำเร็จ: "+e.message+" · ตรวจ URL, deployment และ token";}
+}
+async function loadEvents(){
+ try{
+  const data=await api("/api/smartcare/events");
+  byId("scLiveEvents").innerHTML='<b>Live events</b><table class="table"><thead><tr><th>Event</th><th>Patient code</th><th>Level</th><th>Assignee</th><th>Status</th><th>Action</th></tr></thead><tbody>'+data.events.map(e=>'<tr><td>'+esc(e.label)+'<br><span class="muted">'+esc(e.createdAt)+'</span></td><td>'+esc(e.patientCode)+'</td><td>'+esc(e.level)+'</td><td>'+esc(e.assignee||"ยังไม่มีผู้รับ")+'</td><td>'+esc(e.status)+'</td><td>'+(e.status==="pending"||e.status==="assigned"?'<button class="btn" data-sc-action="accept" data-id="'+esc(e.id)+'">รับเหตุ</button>':'')+(e.status!=="resolved"?'<button class="btn" data-sc-action="progress" data-id="'+esc(e.id)+'">กำลังช่วย</button><button class="btn" data-sc-action="resolve" data-id="'+esc(e.id)+'">ปิดเหตุ</button>':'')+'</td></tr>').join("")+'</tbody></table>';
+  byId("scLiveEvents").querySelectorAll("[data-sc-action]").forEach(btn=>btn.addEventListener("click",async()=>{try{await api("/api/smartcare/events/"+btn.dataset.id+"/"+btn.dataset.scAction,{method:"POST",body:"{}"});await loadEvents()}catch(e){alert(e.message)}}));
+ }catch(e){byId("scLiveEvents").textContent="โหลดคิวเหตุการณ์ไม่ได้: "+e.message;}
+}
+window.scCreateEvent=async function(){
+ const patientCode=byId("scEventPatient").value,type=byId("scEventType").value;
+ if(!patientCode){alert("กรุณาเลือกผู้สูงอายุ");return}
+ try{
+  const result=await api("/api/smartcare/events",{method:"POST",body:JSON.stringify({patientCode,type,zone:"ชุมชน A"})});
+  alert("ส่งเหตุการณ์ไป Backend แล้ว · "+result.event.id+" · สถานะ "+result.event.status);
+  await loadEvents();
+ }catch(e){alert("ยังส่ง Backend ไม่ได้: "+e.message+" · หากต้องการทดสอบ Simulation ให้ใช้ปุ่มจำลองเดิมหลังจากโหลดหน้าใหม่ หรือเชื่อม API ให้สำเร็จก่อน");}
+};
+panel();
+})();
