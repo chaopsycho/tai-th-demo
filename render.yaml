@@ -18,6 +18,10 @@ services:
       - key: ALLOWED_ORIGIN
         value: https://chaopsycho.github.io
 
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: require
       - key: SMARTCARE_APP_TOKEN
         sync: false
       - key: SMARTCARE_DEVICE_TOKEN
