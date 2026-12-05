@@ -33,3 +33,12 @@ Set `SMARTCARE_RESPONDERS_JSON` to an array of responders with `id`, `role`, `zo
 
 ## Important prototype limitations
 When `DATABASE_URL` is configured, event records are stored in PostgreSQL. Without it, the API falls back to in-memory storage; events disappear on restart and do not support multi-instance consistency. Responder roster/availability is currently process memory and should be moved into PostgreSQL before multi-instance production. It is not production-ready for patient data. Before clinical/community deployment add PostgreSQL persistence, user/role authentication, audit trails, encryption, retention controls, consent and ethics review, vendor webhook signature validation, monitoring, incident response, failover, and clinical validation of all alert thresholds. Wearable readings are signals for human assessment, not diagnoses. Do not automatically dispatch volunteers into violence or unsafe scenes.
+
+## Wonlex + flespi adapter
+Recommended technical pilot candidate: a Wonlex Senior GPS Watch connected through flespi. flespi documents a Wonlex protocol decoder with GPS coordinates, heart rate, SpO2, fall alarm, abnormal heart-rate alarm, SOS and geofence fields, plus REST API access. Verify exact model/firmware support with the seller before procurement.
+
+Configure `SMARTCARE_FLESPI_TOKEN` as a dedicated random bearer token and `SMARTCARE_DEVICE_MAP_JSON` to map each device `ident`/IMEI to a pseudonymous `patientCode` and zone. Never put patient names or national IDs in this mapping. Configure flespi to POST decoded messages to `https://YOUR-API/api/smartcare/integrations/flespi` with `Authorization: Bearer <SMARTCARE_FLESPI_TOKEN>`.
+
+The adapter maps `position.latitude/longitude`, `heart.rate`, `blood.oxygen.saturation`, `battery.level`, `fall.alarm.status`, `heart.rate.abnormal.alarm`, `sos.alarm`, and `geofence.alarm`. It creates an event only when an alarm flag is present; raw HR/SpO2 values are not independently diagnosed or thresholded. Confirm actual payload keys with sample data from the exact device firmware.
+
+Flespi plan/pricing, device purchase price, Thai LTE band support, warranty, battery life and exact model/firmware support must be confirmed before purchasing. Do not expose webhook tokens in the browser.
