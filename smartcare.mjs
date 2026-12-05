@@ -218,7 +218,7 @@ export async function handleSmartCare(req,res) {
     } catch(e) { return reply(res,400,{error:e.message==="Payload too large"?e.message:"Invalid JSON payload"}); }
   }
   if (!authorized(req,appToken)) return reply(res,401,{error:"Operator authentication required"});
-  if (req.method==="GET" && path==="/api/smartcare/events") return reply(res,200,{events:await listEvents(),responders:responders.map(r=>({id:r.id,role:r.role,zone:r.zone,available:r.available===true,hasLocation:validLat(Number(r.lat))&&validLon(Number(r.lon)),locationUpdatedAt:r.locationUpdatedAt||null,lat:validLat(Number(r.lat))?Number(r.lat):null,lon:validLon(Number(r.lon))?Number(r.lon):null}))});
+  if (req.method==="GET" && path==="/api/smartcare/events") return reply(res,200,{events:await listEvents(),responders:responders.map(r=>({id:r.id,role:r.role,zone:r.zone,available:r.available===true,hasLocation:validLat(Number(r.lat))&&validLon(Number(r.lon))&&Boolean(r.locationUpdatedAt)&&Date.now()-new Date(r.locationUpdatedAt).getTime()<=5*60*1000,locationUpdatedAt:r.locationUpdatedAt||null,lat:validLat(Number(r.lat))?Number(r.lat):null,lon:validLon(Number(r.lon))?Number(r.lon):null}))});
   if (req.method==="POST" && path==="/api/smartcare/events") {
     try {
       const b=await body(req),patientCode=String(b.patientCode||"").trim().toUpperCase(),type=String(b.type||"").trim();
