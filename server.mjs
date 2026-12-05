@@ -89,6 +89,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/health") return json(res, 200, { ok:true, service:"tai-th-ai-mi", model:MODEL, realtimeModel:process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2.1", realtimeConfigured:Boolean(API_KEY), aiConfigured:Boolean(API_KEY) });
 
   if (req.method === "POST" && req.url === "/api/realtime/session") {
+    if (!ALLOWED_ORIGIN || origin !== ALLOWED_ORIGIN) return json(res, 403, { error:"Voice sessions are allowed only from the configured TAI-TH front-end origin." });
     if (rateLimited(req, 5)) return json(res, 429, { error:"Too many voice sessions. Please wait before trying again." });
     if (!API_KEY) return json(res, 503, { error:"Realtime AI is not configured. Set OPENAI_API_KEY on the server." });
     try {
