@@ -658,7 +658,7 @@ function youthHubRender(){
  const st=window.TAI_TH_STATE||{},domains=st.domains||[];
  $("yhCase").textContent=st.caseCode||"ยังไม่ระบุ";
  $("yhComplete").textContent=domains.filter(x=>x.present).length+" / 8";
- const sa=st.safetyAssessment||{complete:false,completed:0,total:4,status:"ยังประเมินไม่ครบ"};
+ const sa=st.safetyAssessment||{complete:false,completed:0,total:4,status:"ยังประเมินไม่ครบ",checks:[{label:"Thai 9Q ข้อ 9",complete:false},{label:"8Q ครบ 8 ข้อ",complete:false},{label:"ความปลอดภัยจาก bullying",complete:false},{label:"ความปลอดภัยจากการทะเลาะวิวาท",complete:false}]};
  $("yhSafetyCount").textContent=(st.safetySignals||[]).length?String(st.safetySignals.length):sa.complete?"0 · ประเมินครบ":"ยังไม่ครบ";
  const safetyStatus=$("yhSafetyStatus");if(safetyStatus)safetyStatus.textContent=sa.status+" ("+sa.completed+"/"+sa.total+" checks)";
  $("yhUpdated").textContent=st.updatedAt?new Date(st.updatedAt).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"—";
