@@ -1,13 +1,56 @@
 import crypto from "node:crypto";
 import webpush from "web-push";
+import pg from "pg";
 
 const events = [];
+const pool = process.env.DATABASE_URL ? new pg.Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_SSL==="disable"?false:{rejectUnauthorized:false},max:5,idleTimeoutMillis:30000}) : null;
+let schemaPromise = null;
 const subscriptions = [];
 const responders = (() => {
   try { return JSON.parse(process.env.SMARTCARE_RESPONDERS_JSON || "[]"); }
   catch { return []; }
 })();
 const memoryPatients = new Map();
+async function ensureSchema() {
+  if (!pool) return;
+  if (!schemaPromise) schemaPromise = pool.query(`
+    CREATE TABLE IF NOT EXISTS tai_smartcare_events (
+      id UUID PRIMARY KEY, patient_code TEXT NOT NULL, event_type TEXT NOT NULL,
+      level TEXT NOT NULL, zone TEXT, lat DOUBLE PRECISION, lon DOUBLE PRECISION,
+      telemetry JSONB, source TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL,
+      status TEXT NOT NULL, assignee TEXT, notification_results JSONB,
+      resolved_at TIMESTAMPTZ
+    );
+    CREATE INDEX IF NOT EXISTS tai_smartcare_events_created_idx ON tai_smartcare_events(created_at DESC);
+  `);
+  await schemaPromise;
+}
+function fromRow(r) {
+  return {id:r.id,patientCode:r.patient_code,type:r.event_type,level:r.level,zone:r.zone,lat:r.lat,lon:r.lon,telemetry:r.telemetry,source:r.source,createdAt:new Date(r.created_at).toISOString(),status:r.status,assignee:r.assignee,notificationResults:r.notification_results||[],resolvedAt:r.resolved_at||null};
+}
+async function saveEvent(e) {
+  if (!pool) { events.unshift(e); return; }
+  await pool.query(`INSERT INTO tai_smartcare_events
+    (id,patient_code,event_type,level,zone,lat,lon,telemetry,source,created_at,status,assignee,notification_results)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+    [e.id,e.patientCode,e.type,e.level,e.zone,e.lat,e.lon,e.telemetry,e.source,e.createdAt,e.status,e.assignee,JSON.stringify(e.notificationResults||[])]);
+}
+async function updateEvent(e) {
+  if (!pool) return;
+  await pool.query(`UPDATE tai_smartcare_events SET status=$2,assignee=$3,notification_results=$4,resolved_at=$5 WHERE id=$1`,
+    [e.id,e.status,e.assignee,JSON.stringify(e.notificationResults||[]),e.resolvedAt||null]);
+}
+async function getEvent(id) {
+  if (!pool) return events.find(e=>e.id===id);
+  const result=await pool.query("SELECT * FROM tai_smartcare_events WHERE id=$1",[id]);
+  return result.rows[0]?fromRow(result.rows[0]):null;
+}
+async function listEvents() {
+  if (!pool) return events.map(cleanEvent);
+  const result=await pool.query("SELECT * FROM tai_smartcare_events ORDER BY created_at DESC LIMIT 500");
+  return result.rows.map(r=>cleanEvent(fromRow(r)));
+}
+
 
 const urgentTypes = new Set(["fall","sos","breath","heart","violence","wander"]);
 const labels = {
@@ -88,8 +131,9 @@ export async function handleSmartCare(req,res) {
   const path=url.pathname;
   if (!path.startsWith("/api/smartcare/")) return false;
   if (req.method==="GET" && path==="/api/smartcare/status") {
-    return reply(res,200,{ok:true,service:"tai-th-smartcare",mode:"memory-prototype",deviceIngestConfigured:Boolean(deviceToken),operatorApiConfigured:Boolean(appToken),lineConfigured:Boolean(process.env.LINE_CHANNEL_ACCESS_TOKEN),smsConfigured:Boolean(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN),webPushConfigured:Boolean(vapidPublic&&vapidPrivate&&process.env.VAPID_SUBJECT),persistence:"in-memory only; events reset when service restarts"});
+    return reply(res,200,{ok:true,service:"tai-th-smartcare",mode:"memory-prototype",deviceIngestConfigured:Boolean(deviceToken),operatorApiConfigured:Boolean(appToken),lineConfigured:Boolean(process.env.LINE_CHANNEL_ACCESS_TOKEN),smsConfigured:Boolean(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN),webPushConfigured:Boolean(vapidPublic&&vapidPrivate&&process.env.VAPID_SUBJECT),persistence:pool?"PostgreSQL persistent storage":"in-memory only; events reset when service restarts"});
   }
+  if (pool && path!=="/api/smartcare/status") { try { await ensureSchema(); } catch(e) { console.error("Smart Care database unavailable:",e.message); return reply(res,503,{error:"Smart Care database unavailable"}); } }
   if (path==="/api/smartcare/device/ingest" && req.method==="POST") {
     if (!authorized(req,deviceToken)) return reply(res,401,{error:"Invalid device credential"});
     try {
@@ -108,13 +152,14 @@ export async function handleSmartCare(req,res) {
       const event={id:crypto.randomUUID(),patientCode,deviceId,type,level:levels[type],zone:String(b.zone||"").slice(0,80),lat:b.lat??null,lon:b.lon??null,telemetry,source:"wearable",createdAt:new Date().toISOString(),status:"pending",assignee:null};
       const responder=nearestResponder(event);
       if (responder) {event.assignee=responder.id;event.status="assigned";}
-      events.unshift(event);
+      await saveEvent(event);
       event.notificationResults=await notify(event,responder);
+      await updateEvent(event);
       return reply(res,202,{event:cleanEvent(event),dispatch:responder?{responderId:responder.id,method:validCoord(responder.lat)&&event.lat!=null?"nearest GPS":"zone/availability fallback"}:null,notifications:event.notificationResults});
     } catch(e) { return reply(res,400,{error:e.message==="Payload too large"?e.message:"Invalid JSON payload"}); }
   }
   if (!authorized(req,appToken)) return reply(res,401,{error:"Operator authentication required"});
-  if (req.method==="GET" && path==="/api/smartcare/events") return reply(res,200,{events:events.map(cleanEvent),responders:responders.map(r=>({id:r.id,role:r.role,zone:r.zone,available:r.available===true,hasLocation:validCoord(r.lat)&&validCoord(r.lon)}))});
+  if (req.method==="GET" && path==="/api/smartcare/events") return reply(res,200,{events:await listEvents(),responders:responders.map(r=>({id:r.id,role:r.role,zone:r.zone,available:r.available===true,hasLocation:validCoord(r.lat)&&validCoord(r.lon)}))});
   if (req.method==="POST" && path==="/api/smartcare/events") {
     try {
       const b=await body(req),patientCode=String(b.patientCode||"").trim().toUpperCase(),type=String(b.type||"").trim();
@@ -122,17 +167,18 @@ export async function handleSmartCare(req,res) {
       const event={id:crypto.randomUUID(),patientCode,type,level:levels[type],zone:String(b.zone||"").slice(0,80),lat:null,lon:null,telemetry:null,source:"operator",createdAt:new Date().toISOString(),status:"pending",assignee:null};
       const responder=nearestResponder(event);
       if(responder){event.assignee=responder.id;event.status="assigned";}
-      events.unshift(event);event.notificationResults=await notify(event,responder);
+      await saveEvent(event);event.notificationResults=await notify(event,responder);await updateEvent(event);
       return reply(res,201,{event:cleanEvent(event),dispatch:responder?{responderId:responder.id}:null,notifications:event.notificationResults});
     } catch { return reply(res,400,{error:"Invalid JSON payload"}); }
   }
   const match=path.match(/^\/api\/smartcare\/events\/([a-f0-9-]+)\/(accept|progress|resolve)$/i);
   if (req.method==="POST" && match) {
-    const event=events.find(e=>e.id===match[1]);if(!event)return reply(res,404,{error:"Event not found"});
+    const event=await getEvent(match[1]);if(!event)return reply(res,404,{error:"Event not found"});
     const action=match[2];
     if(action==="accept")event.status="accepted";
     if(action==="progress")event.status="in_progress";
     if(action==="resolve"){event.status="resolved";event.resolvedAt=new Date().toISOString();}
+    await updateEvent(event);
     return reply(res,200,{event:cleanEvent(event)});
   }
   const availability=path.match(/^\/api\/smartcare\/responders\/([^/]+)\/availability$/);
