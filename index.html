@@ -408,6 +408,7 @@
   <button class="rs-btn alt" onclick="rsDownloadNationalCodebook()">Download Codebook + Source Mapping</button>
  </div>
  <div id="rsNationalStatus" class="rs-callout" style="margin-top:10px">พร้อมสร้างข้อมูล Adult 160,000 และ Youth 40,000 แยกเป็น CSV สองไฟล์ พร้อม Codebook</div>
+ <div id="rsNationalDownloads" class="rs-row" style="display:none;margin-top:9px"><button class="rs-btn" onclick="rsDownloadNationalFile('adult')">Download Adult CSV</button><button class="rs-btn" onclick="rsDownloadNationalFile('youth')">Download Youth CSV</button><button class="rs-btn alt" onclick="rsDownloadNationalFile('qa')">Download QA JSON</button></div>
  <div class="rs-row" style="margin-top:8px">
   <span class="rs-chip">Adult targets: current smoking 16.5% · e-cigarette 1.5%</span>
   <span class="rs-chip">Youth targets: current tobacco 12.5% · cigarette 8.1% · e-cigarette 17.6%</span>
@@ -1190,7 +1191,7 @@ function rsNatBuildCohort(kind,count,seed){
   scores2[i]=(male[i]?.25:-.1)+(age===15?.35:age===14?.12:0)+peer[i]*.9+family[i]*.42+shome[i]*.28+(ads[i]?.18:0)+(r()-.5)*.7;
  }
  const target=adult?.165:.125, pAny=rsNatCalibratedProb(scores,target), pEcig=rsNatCalibratedProb(scores2,adult?.015:.176);
- const pCig=adult?null:rsNatCalibratedProb(scores,.081);
+ const pCig=adult?null:rsNatCalibratedProb(scores,.081/.125);
  const pFactory=adult?rsNatCalibratedProb(scores,.126):null;
  const pHand=adult?rsNatCalibratedProb(scores,.088):null;
  const pSmokeLess=adult?null:rsNatCalibratedProb(scores2,.032);
@@ -1199,8 +1200,8 @@ function rsNatBuildCohort(kind,count,seed){
  for(let i=0;i<count;i++){
   const any=r()<pAny[i],ecig=r()<pEcig[i];
   let cig=false,factory=false,hand=false,smokeless=false;
-  if(adult){factory=r()<pFactory[i];hand=r()<pHand[i];cig=factory||hand;}
-  else {cig=r()<pCig[i]&&any;smokeless=r()<pSmokeLess[i]&&any;}
+  if(adult){factory=any&&r()<(.126/.165);hand=any&&(factory?r()<(.389):true);cig=factory||hand;}
+  else {cig=any&&r()<pCig[i];smokeless=any&&r()<(.032/.125);}
   const former=!any&&r()<(adult?.07:.045),daily=any&&r()<(adult?.83:.43);
   const smokeDays=any?(daily?30:1+Math.floor(r()*20)):0,vapeDays=ecig?(1+Math.floor(r()*30)):0;
   const initiated=any||former,initAge=initiated?Math.max(7,Math.min(60,Math.round((adult?19:12)+(r()-.5)*(adult?10:3)))):"";
@@ -1225,11 +1226,9 @@ async function rsGenerateNationalTobacco(){
   s.textContent="สร้าง Adult cohort แล้ว · กำลังสร้าง GYTS Youth 40,000 records";
   await new Promise(ok=>setTimeout(ok,30));
   const youth=rsNatBuildCohort("GYTS_YOUTH",40000,20261206);
-  rsNatDownload(adult.blob,"TAI_TH_NSO_Adult_Synthetic_160000.csv");
-  await new Promise(ok=>setTimeout(ok,250));
-  rsNatDownload(youth.blob,"TAI_TH_GYTS_Youth_Synthetic_40000.csv");
   const summary={adult:adult.counts,youth:youth.counts,seed:20261205,generated_at:new Date().toISOString(),synthetic_only:true};
-  rsNatDownload(new Blob([JSON.stringify(summary,null,2)],{type:"application/json"}),"TAI_TH_National_Tobacco_Dataset_QA.json");
+  window.rsNationalFiles={adult:adult.blob,youth:youth.blob,qa:new Blob([JSON.stringify(summary,null,2)],{type:"application/json"})};
+  document.getElementById("rsNationalDownloads").style.display="flex";
   s.innerHTML="<b>สร้างข้อมูลเสร็จแล้ว:</b> Adult "+adult.counts.n.toLocaleString()+" cases (current tobacco "+(100*adult.counts.current/adult.counts.n).toFixed(2)+"%, e-cig "+(100*adult.counts.ecig/adult.counts.n).toFixed(2)+"%) · Youth "+youth.counts.n.toLocaleString()+" cases (current tobacco "+(100*youth.counts.current/youth.counts.n).toFixed(2)+"%, cigarette "+(100*youth.counts.cig/youth.counts.n).toFixed(2)+"%, e-cig "+(100*youth.counts.ecig/youth.counts.n).toFixed(2)+"%). ดาวน์โหลด CSV 2 ไฟล์และ QA JSON แล้ว";
   window.rsNationalPreview={headers:rsNatHeaders,adult:adult.preview,youth:youth.preview};
  }catch(e){s.textContent="เกิดข้อผิดพลาด: "+e.message;console.error(e)}finally{b.disabled=false;b.textContent="Generate & download 200,000 cases"}
@@ -1240,6 +1239,7 @@ function rsLoadNationalPreview(){
  rsSetData(rsNatHeaders,rows,"TAI_TH_NSO_GYTS_synthetic_preview_n2000.csv");
  const notice=document.getElementById("rsNationalStatus");notice.textContent="โหลด preview 2,000 cases แล้ว (Adult 1,000 + Youth 1,000) เพื่อทดสอบ Research Analytics; ไฟล์เต็ม 200,000 cases ต้องสร้างและดาวน์โหลดแยกต่างหาก";
 }
+function rsDownloadNationalFile(which){const f=window.rsNationalFiles;if(!f){alert("กรุณาสร้าง dataset ก่อน");return}const map={adult:["adult","TAI_TH_NSO_Adult_Synthetic_160000.csv"],youth:["youth","TAI_TH_GYTS_Youth_Synthetic_40000.csv"],qa:["qa","TAI_TH_National_Tobacco_Dataset_QA.json"]};const m=map[which];if(m)rsNatDownload(f[m[0]],m[1])}
 function rsDownloadNationalCodebook(){
  const lines=[["variable","cohort","role","definition_and_source_note"],...rsNatCodebook].map(r=>r.map(rsNatCsvCell).join(",")).join("\n");
  const readme="TAI-TH National Tobacco Synthetic Dataset v1.0\n"+
@@ -1251,8 +1251,7 @@ function rsDownloadNationalCodebook(){
  "Use for software development, feature engineering, exploratory ML workflow tests only. Not for prevalence estimation, clinical decisions, policy impact estimates, or external validation.\n"+
  "Seed 20261205; youth seed 20261206. Separate cohort models; do not pool adult and youth as one population.\n"+
  "Sources: NSO 2024 Survey on Smoking and Drinking Situation of Population; WHO/NCD Microdata GYTS Thailand 2022; WHO GYTS Thailand 2022 Fact Sheet.";
- rsNatDownload(new Blob([lines],{type:"text/csv;charset=utf-8"}),"TAI_TH_National_Tobacco_Codebook_SourceMapping.csv");
- rsNatDownload(new Blob([readme],{type:"text/plain;charset=utf-8"}),"TAI_TH_National_Tobacco_README.txt");
+ rsNatDownload(new Blob([lines+"\n\nREADME / GOVERNANCE\n"+readme],{type:"text/csv;charset=utf-8"}),"TAI_TH_National_Tobacco_Codebook_SourceMapping.csv");
 }
 function rsLoadDemo(){
  const rand=rsRandFactory(),rows=[];
