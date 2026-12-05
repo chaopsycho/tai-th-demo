@@ -356,14 +356,18 @@ main.main{height:auto!important;min-height:100vh;min-height:100dvh;overflow:visi
 </tbody></table></div>
 
 <section class="page" id="research" style="padding:0;min-height:calc(100vh - 70px)">
-<iframe
-  id="researchStudioFrame"
-  title="TAI-TH Research Analytics Studio"
-  src="research-studio.html"
-  loading="eager"
-  style="display:block;width:100%;height:calc(100vh - 78px);min-height:850px;border:0;background:#f3f6fa"
-  allow="downloads">
-</iframe>
+<script>
+window.addEventListener("message",function(e){
+  const frame=document.getElementById("researchStudioFrame");
+  if(!frame||e.source!==frame.contentWindow||!e.data||e.data.type!=="TAI_RESEARCH_HEIGHT")return;
+  const h=Number(e.data.height);
+  if(Number.isFinite(h)&&h>0)frame.style.height=Math.max(900,Math.ceil(h)+24)+"px";
+});
+</script>
+<iframe id="researchStudioFrame" title="TAI-TH Research Analytics Studio"
+  src="./research-studio.html?v=20261205-2" loading="eager"
+  style="display:block;width:100%;height:1000px;min-height:900px;border:0;background:#f3f6fa"
+  allow="downloads"></iframe>
 </section></main>
 <script>window.TAI_TH_API_BASE = window.TAI_TH_API_BASE || "https://tai-th-api.onrender.com";</script>
 <script>
