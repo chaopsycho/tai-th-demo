@@ -1050,6 +1050,53 @@ window.labExportExperiment=function(){if(!labLastExperiment){alert("Run experime
 })();
 </script>
 <!-- TAI-TH DATALAB V2 -->
+<script>(function(){
+const $=id=>document.getElementById(id);let last=null;
+function avg(a){return a.reduce((s,v)=>s+v,0)/a.length}
+function ranks(a){let q=a.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v),r=[];for(let i=0;i<q.length;){let j=i+1;while(j<q.length&&q[j].v===q[i].v)j++;for(let k=i;k<j;k++)r[q[k].i]=(i+1+j)/2;i=j}return r}
+function corr(a,b){let x=avg(a),y=avg(b),n=0,d=0,e=0;for(let i=0;i<a.length;i++){n+=(a[i]-x)*(b[i]-y);d+=(a[i]-x)**2;e+=(b[i]-y)**2}return n/Math.sqrt(d*e)}
+function pnorm(z){let t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return 2*p}
+function show(title,summary,html,note){last={title,summary,html,note,date:new Date().toISOString()};$("labStatisticsResult").innerHTML="<b>"+title+"</b><p>"+summary+"</p>"+html+"<p class='note'>"+note+"</p>"}
+window.labStatUpdateControls=function(){if(!window.labDataset)return;let m=$("labStatMethod").value,all=labDataset.headers.map((h,i)=>({h,i,num:labDataset.records.some(r=>r[i]!==""&&Number.isFinite(Number(r[i])))})),a=(m==="pearson"||m==="spearman"||m==="ols")?all.filter(v=>v.num):all,b=m==="welch"||m==="anova"||m==="chisq"?all:all.filter(v=>v.num);$("labStatVar1").innerHTML=a.map(v=>"<option value='"+v.i+"'>"+v.h+"</option>").join("");$("labStatVar2").innerHTML=b.map(v=>"<option value='"+v.i+"'>"+v.h+"</option>").join("");$("labStatVar2Wrap").style.display=m==="ols"?"none":""};
+window.labRunStatistics=function(){try{
+if(!labDataset)throw Error("Load a dataset first");
+let m=$("labStatMethod").value,i=+$("labStatVar1").value,j=+$("labStatVar2").value,rows=[];
+if(m==="pearson"||m==="spearman"){
+labDataset.records.forEach(r=>{let x=Number(r[i]),y=Number(r[j]);if(r[i]!==""&&r[j]!==""&&Number.isFinite(x)&&Number.isFinite(y))rows.push([x,y])});
+if(rows.length<4)throw Error("Need at least four complete pairs");
+let x=rows.map(r=>r[0]),y=rows.map(r=>r[1]);if(m==="spearman"){x=ranks(x);y=ranks(y)}
+let r=corr(x,y),t=r*Math.sqrt((x.length-2)/(1-r*r||1e-10)),p=pnorm(t);
+show(m+" correlation","n = "+x.length+" · r = "+r.toFixed(4)+" · approximate p = "+p.toPrecision(4),"<p>Correlation coefficient: "+r.toFixed(4)+"</p><p>Test statistic: "+t.toFixed(3)+"</p><p>Approximate two-sided p-value: "+p.toPrecision(5)+"</p>","Spearman uses average ranks. p-value uses normal approximation; use validated statistical software for final inference.");
+}else if(m==="welch"||m==="anova"){
+let g={};labDataset.records.forEach(r=>{let x=Number(r[i]),k=String(r[j]);if(r[i]!==""&&r[j]!==""&&Number.isFinite(x))(g[k]??=[]).push(x)});
+let a=Object.entries(g);if(a.length<2)throw Error("Need at least two groups");
+if(m==="welch"){
+if(a.length!==2)throw Error("Welch t-test requires exactly two groups");
+let x=a[0][1],y=a[1][1],mx=avg(x),my=avg(y),vx=x.reduce((s,v)=>s+(v-mx)**2,0)/(x.length-1),vy=y.reduce((s,v)=>s+(v-my)**2,0)/(y.length-1),se=Math.sqrt(vx/x.length+vy/y.length),t=(mx-my)/se;
+show("Welch t-test","Mean difference = "+(mx-my).toFixed(4)+" · t = "+t.toFixed(3)+" · approximate p = "+pnorm(t).toPrecision(4),"<p>"+a[0][0]+": n="+x.length+", mean="+mx.toFixed(3)+"</p><p>"+a[1][0]+": n="+y.length+", mean="+my.toFixed(3)+"</p>","Welch unequal-variance test. p-value uses normal approximation; check independence and distribution.");
+}else{
+let all=a.flatMap(v=>v[1]),gm=avg(all),ssb=a.reduce((s,v)=>s+v[1].length*(avg(v[1])-gm)**2,0),ssw=a.reduce((s,v)=>s+v[1].reduce((q,x)=>q+(x-avg(v[1]))**2,0),0),F=(ssb/(a.length-1))/(ssw/(all.length-a.length));
+show("One-way ANOVA","Groups = "+a.length+" · n = "+all.length+" · F = "+F.toFixed(3),a.map(v=>"<p>"+v[0]+": n="+v[1].length+", mean="+avg(v[1]).toFixed(3)+"</p>").join(""),"Omnibus ANOVA; p-value and post-hoc tests not yet calculated. Check residual normality and homogeneity of variance.");
+}
+}else if(m==="chisq"){
+let ct={},ra={},co={},n=0;labDataset.records.forEach(r=>{if(r[i]===""||r[j]==="")return;let a=String(r[i]),b=String(r[j]);ct[a]??={};ct[a][b]=(ct[a][b]||0)+1;ra[a]=(ra[a]||0)+1;co[b]=(co[b]||0)+1;n++});
+let R=Object.keys(ra),C=Object.keys(co),chi=0;R.forEach(a=>C.forEach(b=>{let e=ra[a]*co[b]/n;chi+=((ct[a][b]||0)-e)**2/e}));let df=(R.length-1)*(C.length-1);
+show("Pearson chi-square","n = "+n+" · χ² = "+chi.toFixed(3)+" · df = "+df,"<p>Contingency table: "+R.length+" × "+C.length+"</p>","Expected counts should be checked; sparse cells may require Fisher's exact test. p-value not yet calculated.");
+}else if(m==="ols"){
+let t=i,cols=labFeatureCols(t),data=labDataset.records.map(r=>({y:Number(r[t]),x:cols.map(c=>Number(r[c.index]))})).filter(o=>Number.isFinite(o.y)&&o.x.every(Number.isFinite));
+if(data.length<20)throw Error("Need at least 20 complete numeric rows");
+let X=data.map(o=>[1,...o.x]),y=data.map(o=>o.y),p=X[0].length;if(data.length<=p)throw Error("Too many predictors for sample size");
+let means=cols.map((c,j)=>avg(data.map(o=>o.x[j]))),sd=cols.map((c,j)=>Math.sqrt(avg(data.map(o=>(o.x[j]-means[j])**2)))||1);
+X=X.map(r=>[1,...r.slice(1).map((v,j)=>(v-means[j])/sd[j])]);
+let b=Array(p).fill(0);for(let it=0;it<2000;it++){let grad=Array(p).fill(0);X.forEach((r,k)=>{let e=r.reduce((s,v,j)=>s+v*b[j],0)-y[k];r.forEach((v,j)=>grad[j]+=e*v)});b=b.map((v,j)=>v-.01*grad[j]/data.length)}
+let pred=X.map(r=>r.reduce((s,v,j)=>s+v*b[j],0)),mu=avg(y),sse=y.reduce((s,v,k)=>s+(v-pred[k])**2,0),sst=y.reduce((s,v)=>s+(v-mu)**2,0);
+show("Multiple linear regression","n = "+data.length+" · R² = "+(1-sse/sst).toFixed(3)+" · RMSE = "+Math.sqrt(sse/data.length).toFixed(3),b.map((v,j)=>"<p>"+(j?cols[j-1].name:"Intercept")+": coefficient "+v.toFixed(4)+"</p>").join(""),"Exploratory OLS-like gradient descent fit with standardized predictors. Coefficient SE, CI and p-values not yet available. Inspect residuals and multicollinearity.");
+}
+}catch(e){$("labStatisticsResult").textContent=e.message}};
+window.labExportStatistics=function(){if(!last){alert("Run analysis first");return}let u=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="TAI-TH_Statistical_Analysis.json";a.click();URL.revokeObjectURL(u)};
+document.addEventListener("click",e=>{if(e.target.closest('[data-labtab="statistics"]'))setTimeout(window.labStatUpdateControls,0)});
+$("labStatMethod").addEventListener("change",window.labStatUpdateControls);
+})();</script>
 </html>
 <script>
 (function(){
