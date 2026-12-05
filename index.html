@@ -1256,7 +1256,7 @@ function rsDownloadNationalCodebook(){
  "Use for software development, feature engineering, exploratory ML workflow tests only. Not for prevalence estimation, clinical decisions, policy impact estimates, or external validation.\n"+
  "Seed 20261205; youth seed 20261206. Separate cohort models; do not pool adult and youth as one population.\n"+
  "Sources: NSO 2024 Survey on Smoking and Drinking Situation of Population; WHO/NCD Microdata GYTS Thailand 2022; WHO GYTS Thailand 2022 Fact Sheet.";
- rsNatDownload(new Blob([lines+"\n\nREADME / GOVERNANCE\n"+readme],{type:"text/csv;charset=utf-8"}),"TAI_TH_National_Tobacco_Codebook_SourceMapping.csv");
+ rsNatDownload(new Blob([lines],{type:"text/csv;charset=utf-8"}),"TAI_TH_National_Tobacco_Codebook_SourceMapping.csv");
 }
 function rsLoadDemo(){
  const rand=rsRandFactory(),rows=[];
