@@ -1,4 +1,5 @@
 import http from "node:http";
+import { handleSmartCare } from "./smartcare.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 const API_KEY = process.env.OPENAI_API_KEY;
@@ -137,6 +138,7 @@ ${stages[profile.stage]}
     }
   }
 
+  if (await handleSmartCare(req,res)) return;
   if (req.method !== "POST" || req.url !== "/api/counsel") return json(res, 404, { error:"Not found" });
   if (rateLimited(req)) return json(res, 429, { error:"Too many requests. Please wait before trying again." });
   if (!API_KEY) return json(res, 503, { error:"AI backend is not configured. Set OPENAI_API_KEY on the server." });
