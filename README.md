@@ -18,7 +18,7 @@ This repository contains a static dashboard and an optional Node.js API for the 
 - `index.html`: static GitHub Pages front end. The counseling UI sends messages to a configurable API base URL using `window.TAI_TH_API_BASE`.
 - `server.mjs`: stateless Node.js backend. It calls the OpenAI Responses API; the API key stays on the server.
 - The backend injects the upstream risk tier, product type, use frequency, Stage of Change, and recent chat turns into the MI conversation context.
-- A conservative keyword safety screen diverts selected self-harm and acute physical-symptom phrases to an urgent human-referral message before calling the model.
+- A conservative phrase screen diverts selected self-harm and acute physical-symptom disclosures; the backend also checks moderation self-harm categories and routes flagged messages to an urgent human-referral message before generating a counseling reply.
 - The backend does not persist chat messages. Requests use `store:false`.
 
 ## Run the API locally
@@ -48,7 +48,7 @@ Do not commit `.env`, expose the key in browser JavaScript, or paste the key int
 ## Safety and clinical limitations
 
 - The chatbot is an educational behavior-change support prototype, not a clinician, diagnosis, treatment, or emergency service.
-- The phrase-based referral screen is a basic fail-safe only; it is not a validated suicide, medical, or clinical risk assessment and can miss indirect or ambiguous disclosures.
+- The phrase screen and moderation check are basic safeguards only; they are not validated suicide, medical, or clinical risk assessments and can miss indirect, ambiguous, or context-dependent disclosures. A human-reviewed escalation pathway is still required.
 - Before real-world use, implement human escalation workflows, clinically reviewed Thai safety content, stronger risk detection and testing, age-appropriate consent, privacy/security review, rate limiting, monitoring, and an evaluation protocol.
 - The risk tier is passed from the upstream system; this prototype does not independently validate or calculate a person's clinical risk.
 - Video cards are storyboard previews only; no actual video files or streaming are connected.
