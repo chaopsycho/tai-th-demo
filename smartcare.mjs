@@ -100,17 +100,26 @@ function distanceKm(a,b) {
   return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));
 }
 function rankedResponders(event,excluded=[]) {
+ if(event.type==="violence") return [];
  const pool=responders.filter(r=>r.available===true&&r.active!==false&&!excluded.includes(String(r.id)));
- if(event.lat==null||event.lon==null)return pool.filter(r=>event.zone&&r.zone===event.zone).map(r=>({...r,distanceKm:null,matchMethod:"same_zone"}));
- return pool.filter(r=>validLat(Number(r.lat))&&validLon(Number(r.lon))).map(r=>({...r,distanceKm:distanceKm(event,{lat:Number(r.lat),lon:Number(r.lon)}),matchMethod:"nearest_gps"})).sort((x,y)=>x.distanceKm-y.distanceKm);
+ const clinicalRole=r=>/(health|clinical|nurse|doctor|hospital|แพทย์|พยาบาล|รพ\.?สต)/i.test(String(r.role||""));
+ const eligible=event.type==="breath"?pool.filter(clinicalRole):pool;
+ if(event.lat==null||event.lon==null)return eligible.filter(r=>event.zone&&r.zone===event.zone).map(r=>({...r,distanceKm:null,matchMethod:"same_zone"}));
+ const now=Date.now();
+ return eligible.filter(r=>{
+   if(!validLat(Number(r.lat))||!validLon(Number(r.lon))||!r.locationUpdatedAt)return false;
+   const age=now-new Date(r.locationUpdatedAt).getTime();
+   return Number.isFinite(age)&&age>=0&&age<=5*60*1000;
+ }).map(r=>({...r,distanceKm:distanceKm(event,{lat:Number(r.lat),lon:Number(r.lon)}),matchMethod:"nearest_gps"})).sort((x,y)=>x.distanceKm-y.distanceKm);
 }
 async function dispatchNext(event) {
+ if(event.type==="violence")return {responder:null,notificationResults:[],reason:"manual_emergency_escalation_required"};
  const excluded=(event.dispatchHistory||[]).map(x=>String(x.responderId));
  const r=rankedResponders(event,excluded)[0];
  if(!r)return {responder:null,notificationResults:[],reason:"no_available_responder"};
  event.assignee=r.id;const sent=await notify(event,r);
  event.dispatchHistory=[...(event.dispatchHistory||[]),{responderId:r.id,at:new Date().toISOString(),distanceKm:r.distanceKm,method:r.matchMethod,notificationResults:sent}];
- event.notificationResults=[...(event.notificationResults||[]),...sent.map(x=>({...x,responderId:r.id}))];event.status="notified";
+ event.notificationResults=[...(event.notificationResults||[]),...sent.map(x=>({...x,responderId:r.id}))];event.status=sent.some(x=>x.ok)?"notified":"pending";
  return {responder:r,notificationResults:sent,reason:sent.some(x=>x.ok)?"notification_sent":"notification_not_confirmed"};
 }
 async function notify(event, responder) {
@@ -202,14 +211,14 @@ export async function handleSmartCare(req,res) {
         battery:Number.isFinite(b.telemetry.battery)?b.telemetry.battery:undefined,
         fallDetected:b.telemetry.fallDetected===true
       }:null;
-      if (b.lat!=null&&!validCoord(b.lat)||b.lon!=null&&!validCoord(b.lon)) return reply(res,400,{error:"Invalid coordinates"});
-      const event={id:crypto.randomUUID(),patientCode,deviceId,type,level:levels[type],zone:String(b.zone||"").slice(0,80),lat:b.lat??null,lon:b.lon??null,locationAt:b.lat!=null&&b.lon!=null?locationTimestamp(b.locationAt,new Date().toISOString()):null,accuracyM:Number.isFinite(b.accuracyM)&&b.accuracyM>=0?b.accuracyM:null,telemetry,source:"wearable",createdAt:new Date().toISOString(),status:"pending",assignee:null};
+      if (b.lat!=null&&!validLat(Number(b.lat))||b.lon!=null&&!validLon(Number(b.lon))) return reply(res,400,{error:"Invalid coordinates"});
+      const event={id:crypto.randomUUID(),patientCode,deviceId,type,level:levels[type],zone:String(b.zone||"").slice(0,80),lat:b.lat==null?null:Number(b.lat),lon:b.lon==null?null:Number(b.lon),locationAt:b.lat!=null&&b.lon!=null?locationTimestamp(b.locationAt,new Date().toISOString()):null,accuracyM:Number.isFinite(b.accuracyM)&&b.accuracyM>=0?b.accuracyM:null,telemetry,source:"wearable",createdAt:new Date().toISOString(),status:"pending",assignee:null};
       await saveEvent(event);const dispatch=await dispatchNext(event);await updateEvent(event);
       return reply(res,202,{event:cleanEvent(event),dispatch:dispatch.responder?{responderId:dispatch.responder.id,distanceKm:dispatch.responder.distanceKm,method:dispatch.responder.matchMethod}:null,dispatchReason:dispatch.reason});
     } catch(e) { return reply(res,400,{error:e.message==="Payload too large"?e.message:"Invalid JSON payload"}); }
   }
   if (!authorized(req,appToken)) return reply(res,401,{error:"Operator authentication required"});
-  if (req.method==="GET" && path==="/api/smartcare/events") return reply(res,200,{events:await listEvents(),responders:responders.map(r=>({id:r.id,role:r.role,zone:r.zone,available:r.available===true,hasLocation:validLat(r.lat)&&validLon(r.lon),lat:validLat(r.lat)?r.lat:null,lon:validLon(r.lon)?r.lon:null}))});
+  if (req.method==="GET" && path==="/api/smartcare/events") return reply(res,200,{events:await listEvents(),responders:responders.map(r=>({id:r.id,role:r.role,zone:r.zone,available:r.available===true,hasLocation:validLat(Number(r.lat))&&validLon(Number(r.lon)),locationUpdatedAt:r.locationUpdatedAt||null,lat:validLat(Number(r.lat))?Number(r.lat):null,lon:validLon(Number(r.lon))?Number(r.lon):null}))});
   if (req.method==="POST" && path==="/api/smartcare/events") {
     try {
       const b=await body(req),patientCode=String(b.patientCode||"").trim().toUpperCase(),type=String(b.type||"").trim();
@@ -239,7 +248,15 @@ export async function handleSmartCare(req,res) {
   const availability=path.match(/^\/api\/smartcare\/responders\/([^/]+)\/availability$/);
   if(req.method==="POST"&&availability){
     const responder=responders.find(r=>r.id===decodeURIComponent(availability[1]));if(!responder)return reply(res,404,{error:"Responder not found"});
-    try{const b=await body(req);responder.available=b.available===true;if(validCoord(b.lat)&&validCoord(b.lon)){responder.lat=b.lat;responder.lon=b.lon;}return reply(res,200,{responderId:responder.id,available:responder.available});}
+    try{
+      const b=await body(req);
+      responder.available=b.available===true;
+      if(b.lat!=null||b.lon!=null){
+        if(!validLat(Number(b.lat))||!validLon(Number(b.lon)))return reply(res,400,{error:"Valid latitude and longitude are both required"});
+        responder.lat=Number(b.lat);responder.lon=Number(b.lon);responder.locationUpdatedAt=new Date().toISOString();
+      }
+      return reply(res,200,{responderId:responder.id,available:responder.available,locationUpdatedAt:responder.locationUpdatedAt||null});
+    }
     catch{return reply(res,400,{error:"Invalid JSON payload"});}
   }
   if(req.method==="POST"&&path==="/api/smartcare/push/subscribe"){
