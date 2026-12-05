@@ -1131,6 +1131,11 @@ function rsNatCalibratedProb(scores,target){
  for(let k=0;k<34;k++){let mid=(lo+hi)/2,avg=0;for(let i=0;i<scores.length;i++)avg+=rsNatLogistic(mid+scores[i]);avg/=scores.length;if(avg<target)lo=mid;else hi=mid}
  return scores.map(x=>rsNatLogistic((lo+hi)/2+x));
 }
+function rsNatWeightedProb(scores,weights,target){
+ let lo=-14,hi=14,den=0;for(let i=0;i<weights.length;i++)den+=weights[i];
+ for(let k=0;k<36;k++){let mid=(lo+hi)/2,avg=0;for(let i=0;i<scores.length;i++)avg+=weights[i]*rsNatLogistic(mid+scores[i]);avg/=den;if(avg<target)lo=mid;else hi=mid}
+ return scores.map(x=>rsNatLogistic((lo+hi)/2+x));
+}
 function rsNatPick(a,r){return a[Math.floor(r()*a.length)]}
 const rsNatHeaders=["record_id","cohort","survey_reference","age_years","sex","region","area_type","grade_level","education_level","occupation_group","income_band","current_any_tobacco","current_cigarette","current_factory_cigarette","current_handrolled_cigarette","current_e_cigarette","current_smokeless_tobacco","former_tobacco","daily_smoking","smoking_days_30d","vaping_days_30d","age_at_initiation","peer_tobacco_exposure","household_tobacco_exposure","secondhand_smoke_home","secondhand_smoke_public","retail_access_or_purchase","anti_tobacco_media_exposure","point_of_sale_advertising","quit_attempt_12m","wants_to_quit","stage_of_change","synthetic_record","calibration_source"];
 const rsNatCodebook=[
@@ -1191,17 +1196,17 @@ function rsNatBuildCohort(kind,count,seed){
   scores2[i]=(male[i]?.25:-.1)+(age===15?.35:age===14?.12:0)+peer[i]*.9+family[i]*.42+shome[i]*.28+(ads[i]?.18:0)+(r()-.5)*.7;
  }
  const target=adult?.165:.125, pAny=rsNatCalibratedProb(scores,target), pEcig=rsNatCalibratedProb(scores2,adult?.015:.176);
- const pCig=adult?null:rsNatCalibratedProb(scores,.081/.125);
- const pFactory=adult?rsNatCalibratedProb(scores,.126):null;
- const pHand=adult?rsNatCalibratedProb(scores,.088):null;
- const pSmokeLess=adult?null:rsNatCalibratedProb(scores2,.032);
+ const pCig=adult?null:rsNatWeightedProb(scores,pAny,.081);
+ const pFactory=adult?rsNatWeightedProb(scores,pAny,.126):null;
+ const pHand=adult?rsNatWeightedProb(scores,pAny,.088):null;
+ const pSmokeLess=adult?null:rsNatWeightedProb(scores2,pAny,.032);
  let parts=[],buf=[rsNatHeaders.join(",")],preview=[],currentN=0,ecigN=0,cigN=0;
  const flush=()=>{if(buf.length>1){parts.push(buf.join("\n")+"\n");buf=[ ];}};
  for(let i=0;i<count;i++){
   const any=r()<pAny[i],ecig=r()<pEcig[i];
   let cig=false,factory=false,hand=false,smokeless=false;
-  if(adult){factory=any&&r()<(.126/.165);hand=any&&(factory?r()<(.389):true);cig=factory||hand;}
-  else {cig=any&&r()<pCig[i];smokeless=any&&r()<(.032/.125);}
+  if(adult){factory=any&&r()<pFactory[i];hand=any&&r()<pHand[i];cig=factory||hand;}
+  else {cig=any&&r()<pCig[i];smokeless=any&&r()<pSmokeLess[i];}
   const former=!any&&r()<(adult?.07:.045),daily=any&&r()<(adult?.83:.43);
   const smokeDays=any?(daily?30:1+Math.floor(r()*20)):0,vapeDays=ecig?(1+Math.floor(r()*30)):0;
   const initiated=any||former,initAge=initiated?Math.max(7,Math.min(60,Math.round((adult?19:12)+(r()-.5)*(adult?10:3)))):"";
@@ -1229,9 +1234,9 @@ async function rsGenerateNationalTobacco(){
   const summary={adult:adult.counts,youth:youth.counts,seed:20261205,generated_at:new Date().toISOString(),synthetic_only:true};
   window.rsNationalFiles={adult:adult.blob,youth:youth.blob,qa:new Blob([JSON.stringify(summary,null,2)],{type:"application/json"})};
   document.getElementById("rsNationalDownloads").style.display="flex";
-  s.innerHTML="<b>สร้างข้อมูลเสร็จแล้ว:</b> Adult "+adult.counts.n.toLocaleString()+" cases (current tobacco "+(100*adult.counts.current/adult.counts.n).toFixed(2)+"%, e-cig "+(100*adult.counts.ecig/adult.counts.n).toFixed(2)+"%) · Youth "+youth.counts.n.toLocaleString()+" cases (current tobacco "+(100*youth.counts.current/youth.counts.n).toFixed(2)+"%, cigarette "+(100*youth.counts.cig/youth.counts.n).toFixed(2)+"%, e-cig "+(100*youth.counts.ecig/youth.counts.n).toFixed(2)+"%). ดาวน์โหลด CSV 2 ไฟล์และ QA JSON แล้ว";
+  s.innerHTML="<b>สร้างข้อมูลเสร็จแล้ว:</b> Adult "+adult.counts.n.toLocaleString()+" cases (current tobacco "+(100*adult.counts.current/adult.counts.n).toFixed(2)+"%, e-cig "+(100*adult.counts.ecig/adult.counts.n).toFixed(2)+"%) · Youth "+youth.counts.n.toLocaleString()+" cases (current tobacco "+(100*youth.counts.current/youth.counts.n).toFixed(2)+"%, cigarette "+(100*youth.counts.cig/youth.counts.n).toFixed(2)+"%, e-cig "+(100*youth.counts.ecig/youth.counts.n).toFixed(2)+"%). สร้างไฟล์พร้อมดาวน์โหลดแล้ว: Adult CSV, Youth CSV และ QA JSON";
   window.rsNationalPreview={headers:rsNatHeaders,adult:adult.preview,youth:youth.preview};
- }catch(e){s.textContent="เกิดข้อผิดพลาด: "+e.message;console.error(e)}finally{b.disabled=false;b.textContent="Generate & download 200,000 cases"}
+ }catch(e){s.textContent="เกิดข้อผิดพลาด: "+e.message;console.error(e)}finally{b.disabled=false;b.textContent="Generate 200,000 cases"}
 }
 function rsLoadNationalPreview(){
  if(!window.rsNationalPreview){const a=rsNatBuildCohort("NSO_ADULT",1000,20261205),y=rsNatBuildCohort("GYTS_YOUTH",1000,20261206);window.rsNationalPreview={headers:rsNatHeaders,adult:a.preview,youth:y.preview}}
