@@ -86,7 +86,7 @@ const server = http.createServer(async (req, res) => {
     res.setHeader("access-control-allow-methods", "POST, OPTIONS");
   }
   if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
-  if (req.method === "GET" && req.url === "/health") return json(res, 200, { ok:true, service:"tai-th-ai-mi", model:MODEL, aiConfigured:Boolean(API_KEY) });
+  if (req.method === "GET" && req.url === "/health") return json(res, 200, { ok:true, service:"tai-th-ai-mi", model:MODEL, realtimeModel:process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2.1", realtimeConfigured:Boolean(API_KEY), aiConfigured:Boolean(API_KEY) });
 
   if (req.method === "POST" && req.url === "/api/realtime/session") {
     if (rateLimited(req)) return json(res, 429, { error:"Too many voice sessions. Please wait before trying again." });
