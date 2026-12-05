@@ -39,7 +39,7 @@ async function body(req) {
 }
 function authorized(req, token) {
   const got=(req.headers.authorization || "").replace(/^Bearer\s+/i,"");
-  return Boolean(token && got && crypto.timingSafeEqual(Buffer.from(got),Buffer.from(token)));
+  if (!token || !got) return false; const a=Buffer.from(got),b=Buffer.from(token); return a.length===b.length && crypto.timingSafeEqual(a,b);
 }
 function validCoord(n) { return Number.isFinite(n) && n >= -180 && n <= 180; }
 function distanceKm(a,b) {
