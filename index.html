@@ -132,7 +132,7 @@
 <div class="field"><label>ผู้สูงอายุ</label><select id="scEventPatient"></select></div>
 <div class="field"><label>ประเภทเหตุการณ์</label><select id="scEventType"><option value="wander">ออกนอกพื้นที่ปลอดภัย / เสี่ยงพลัดหลง</option><option value="fall">ตรวจพบการล้ม / ไม่เคลื่อนไหว</option><option value="heart">สัญญาณชีพ/ชีพจรผิดปกติจากอุปกรณ์</option><option value="breath">SpO₂ ต่ำหรือแจ้งหายใจลำบาก</option><option value="sos">กดปุ่ม SOS / ขอความช่วยเหลือ</option><option value="violence">แจ้งเหตุคุกคามหรือความรุนแรง</option><option value="offline">อุปกรณ์ขาดการเชื่อมต่อ</option></select></div>
 <div class="field"><label>รายละเอียดเพิ่มเติม (ไม่ใส่ข้อมูลระบุตัวบุคคล)</label><input id="scEventNote" maxlength="180" placeholder="เช่น ผู้ดูแลติดต่อไม่ได้"></div>
-<button class="btn primary" onclick="scCreateEvent()">สร้างเหตุการณ์จำลองและแจ้งเครือข่าย</button>
+<button class="btn primary" onclick="scCreateEvent()">ส่งเหตุการณ์ไปยัง Backend และแจ้งเครือข่าย</button>
 <div class="note">ระบบจริงต้องกำหนดเกณฑ์สัญญาณชีพรายบุคคล ตรวจสอบคุณภาพสัญญาณ และมีการประเมินโดยบุคลากร ไม่ใช้ wearable แทนการวินิจฉัย</div>
 </div>
 <div class="card">
