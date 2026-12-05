@@ -211,7 +211,7 @@ export async function handleSmartCare(req,res) {
     } catch(e) { return reply(res,400,{error:e.message==="Payload too large"?e.message:"Invalid JSON payload"}); }
   }
   if (!authorized(req,appToken)) return reply(res,401,{error:"Operator authentication required"});
-  if (req.method==="GET" && path==="/api/smartcare/events") return reply(res,200,{events:await listEvents(),responders:responders.map(r=>({id:r.id,role:r.role,zone:r.zone,available:r.available===true,hasLocation:validCoord(r.lat)&&validCoord(r.lon)}))});
+  if (req.method==="GET" && path==="/api/smartcare/events") return reply(res,200,{events:await listEvents(),responders:responders.map(r=>({id:r.id,role:r.role,zone:r.zone,available:r.available===true,hasLocation:validLat(r.lat)&&validLon(r.lon),lat:validLat(r.lat)?r.lat:null,lon:validLon(r.lon)?r.lon:null}))});
   if (req.method==="POST" && path==="/api/smartcare/events") {
     try {
       const b=await body(req),patientCode=String(b.patientCode||"").trim().toUpperCase(),type=String(b.type||"").trim();
