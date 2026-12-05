@@ -4,6 +4,16 @@ const PORT = Number(process.env.PORT || 8787);
 const API_KEY = process.env.OPENAI_API_KEY;
 const MODEL = process.env.OPENAI_MODEL || "gpt-6.2-astra";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "";
+const requestCounts = new Map();
+function rateLimited(req) {
+  const key = req.socket.remoteAddress || "unknown";
+  const now = Date.now();
+  const prior = requestCounts.get(key) || { count:0, reset:now + 10 * 60 * 1000 };
+  if (now > prior.reset) { prior.count = 0; prior.reset = now + 10 * 60 * 1000; }
+  prior.count += 1;
+  requestCounts.set(key, prior);
+  return prior.count > 20;
+}
 
 const stages = {
   pre: "Precontemplation: not currently considering quitting. Avoid pressure; ask permission, explore values and awareness.",
@@ -56,6 +66,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
   if (req.method === "GET" && req.url === "/health") return json(res, 200, { ok:true, service:"tai-th-ai-mi", model:MODEL, aiConfigured:Boolean(API_KEY) });
   if (req.method !== "POST" || req.url !== "/api/counsel") return json(res, 404, { error:"Not found" });
+  if (rateLimited(req)) return json(res, 429, { error:"Too many requests. Please wait before trying again." });
   if (!API_KEY) return json(res, 503, { error:"AI backend is not configured. Set OPENAI_API_KEY on the server." });
 
   try {
