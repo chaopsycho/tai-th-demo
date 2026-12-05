@@ -931,14 +931,14 @@ function taiIntelImportSession(){
  const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return Number.isFinite(n)?n:null};
  taiIntelRows=d.records.map((r,i)=>{
   const b=["bullying_victim","bullying_perpetrator","bullying_witness","cyberbullying_victim","cyberbullying_perpetrator","cyberbullying_witness"].some(k=>yes(val(r,k)));
-  const scores=[num(val(r,"depression_score"))===null?null:num(val(r,"depression_score"))/27*10,num(val(val(r,"anxiety_score"))===null?null:num(val(r,"anxiety_score"))/21*10),num(val(r,"stress_score"))===null?null:num(val(r,"stress_score"))/15*10].filter(v=>v!==null);
-  const distress=scores.length?Math.max(...scores):0;
-  const current=yes(val(r,"tobacco_status"))||yes(val(r,"tobacco_days_30d"))||yes(val(r,"vape_days_30d"))||yes(val(r,"urgent_safety_flag"))&&/tobacco|vape/i.test(String(val(r,"tobacco_triage_color")));
+  const scores=[num(val(r,"depression_score"))===null?null:num(val(r,"depression_score"))/27*10,num(val(r,"anxiety_score"))===null?null:num(val(r,"anxiety_score"))/21*10),num(val(r,"stress_score"))===null?null:num(val(r,"stress_score"))/15*10].filter(v=>v!==null);
+  const distress=scores.length?Math.max(...scores):null;
+  const status=String(val(r,"tobacco_status")).toLowerCase();const current=/current|ใช้ปัจจุบัน|สูบปัจจุบัน/.test(status)||yes(val(r,"tobacco_days_30d"))||yes(val(r,"vape_days_30d"));
   const trusted=yes(val(r,"trusted_adult")),peer=yes(val(r,"peer_exposure"));
   return {case_id:"SESSION-"+(i+1),age:val(r,"age_band"),province:"Session cohort",bullying:b?1:0,distress,protective:trusted?7:(peer?3:5),ace:yes(val(r,"ace_count"))?1:0,current_use:current?1:0,product:String(val(r,"tobacco_product")||"unknown"),source:"TAI-TH Common Data Model"};
  }).filter(r=>r.distress!==null);
  if(!taiIntelRows.length){alert("ไม่พบระเบียนที่นำมาวิเคราะห์ได้");return}
- taiIntelDatasetMode="session";document.getElementById("tiDataNotice").innerHTML="<b>TAI-TH session cohort:</b> นำเข้าระเบียน pseudonymous จาก Common Data Model จำนวน "+taiIntelRows.length+" ราย · ข้อมูลอยู่ใน browser session เท่านั้น · ค่าคะแนนถูกปรับสเกลเพื่อ exploratory analysis และต้องตรวจสอบ data dictionary/missingness ก่อนใช้วิจัย";
+ taiIntelDatasetMode="session";document.getElementById("tiDataNotice").innerHTML="<b>TAI-TH session cohort:</b> นำเข้าระเบียน pseudonymous จาก Common Data Model จำนวน "+taiIntelRows.length+" รายที่มีคะแนน distress ใช้วิเคราะห์ได้ · ข้อมูลอยู่ใน browser session เท่านั้น · ค่าคะแนนถูกปรับสเกลเพื่อ exploratory analysis และต้องตรวจสอบ data dictionary/missingness ก่อนใช้วิจัย";
  taiIntelRenderBase();taiIntelRun();
 }
 function pct(x,n){return n?((100*x/n).toFixed(1)+"%"):"—"}
