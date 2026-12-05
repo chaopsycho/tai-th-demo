@@ -59,3 +59,12 @@ Do not commit `.env`, expose the key in browser JavaScript, or paste the key int
 - In-browser models and calculations are illustrative, not validated or calibrated clinical/public-health prediction tools.
 - Do not use this demo for individual clinical decisions, diagnosis, or operational public-health decisions.
 - Production deployment requires approved datasets, governance, privacy/security controls, model validation, bias assessment, and independent evaluation.
+
+
+## TAI-TH Evaluation Workspace (v0.6)
+
+The Evaluation Workspace is integrated into the main demo navigation and is also available at [v0.6/index.html](./v0.6/index.html).
+
+Features include pseudonymous participant registry, baseline/post/month 1/3/6/12 assessments, AI-MI session tracking, MI quality review, basic data-quality checks, and CSV/JSON exports.
+
+**Demo safety:** This is a browser-local prototype using localStorage. Use synthetic/demo data and fictional Study IDs only. Do not enter identifiable or sensitive research participant information. It is not a secure research database or clinical decision system. Automated MI counts are descriptive proxies, not validated MI fidelity measures.
