@@ -17,3 +17,24 @@ services:
         value: ash
       - key: ALLOWED_ORIGIN
         value: https://chaopsycho.github.io
+
+      - key: SMARTCARE_APP_TOKEN
+        sync: false
+      - key: SMARTCARE_DEVICE_TOKEN
+        sync: false
+      - key: SMARTCARE_RESPONDERS_JSON
+        sync: false
+      - key: LINE_CHANNEL_ACCESS_TOKEN
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
