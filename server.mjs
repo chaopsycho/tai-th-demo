@@ -78,8 +78,8 @@ async function moderationReferral(message) {
 
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || "";
-  if (ALLOWED_ORIGIN && origin && origin !== ALLOWED_ORIGIN) return json(res, 403, { error:"Origin not allowed" });
-  if (origin && (!ALLOWED_ORIGIN || origin === ALLOWED_ORIGIN)) {
+  if (origin && (!ALLOWED_ORIGIN || origin !== ALLOWED_ORIGIN)) return json(res, 403, { error:"Set ALLOWED_ORIGIN to this exact front-end origin before enabling cross-origin requests." });
+  if (origin && origin === ALLOWED_ORIGIN) {
     res.setHeader("access-control-allow-origin", origin);
     res.setHeader("vary", "Origin");
     res.setHeader("access-control-allow-headers", "content-type");
