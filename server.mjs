@@ -63,10 +63,11 @@ const server = http.createServer(async (req, res) => {
     const message = typeof body.message === "string" ? body.message.trim() : "";
     const profile = body.profile || {};
     if (!message || message.length > 3000) return json(res, 400, { error:"Message is required (maximum 3000 characters)." });
-    if (!Object.hasOwn(productNames, profile.product) || !Object.hasOwn(frequencyNames, profile.frequency) || !Object.hasOwn(stages, profile.stage)) {
+    if (!Object.hasOwn(productNames, profile.product) || !Object.hasOwn(frequencyNames, profile.frequency) || !Object.hasOwn(stages, profile.stage) || !["high","moderate","low"].includes(profile.riskTier)) {
       return json(res, 400, { error:"Invalid counseling profile." });
     }
 
+    const history = Array.isArray(body.history) ? body.history.slice(-12).filter(item => item && ["user","assistant"].includes(item.role) && typeof item.content === "string").map(item => ({ role:item.role, content:item.content.slice(0,3000) })) : [];
     const referral = referralScreen(message);
     if (referral.required) return json(res, 200, {
       reply:"ขอบคุณที่บอกเรื่องสำคัญนี้กับผมนะครับ ตอนนี้ความปลอดภัยและการได้รับความช่วยเหลือจากคนจริงสำคัญกว่าการคุยเรื่องการเลิกบุหรี่ โปรดทำตามคำแนะนำการส่งต่อด้านล่างทันที",
@@ -90,7 +91,7 @@ ${stages[profile.stage]}
       body:JSON.stringify({
         model:MODEL,
         instructions,
-        input:message,
+        input:history.length ? history : message,
         store:false,
         max_output_tokens:350
       })
