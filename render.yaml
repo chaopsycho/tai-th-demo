@@ -3,7 +3,7 @@ services:
     name: tai-th-api
     runtime: node
     plan: free
-    buildCommand: ""
+    buildCommand: "npm install"
     startCommand: npm start
     healthCheckPath: /health
     envVars:
