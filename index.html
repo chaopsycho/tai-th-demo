@@ -362,8 +362,22 @@
 @media(max-width:900px){#research .rs-grid{grid-template-columns:repeat(2,1fr)}#research .rs-layout{grid-template-columns:1fr}}
 @media(max-width:560px){#research .rs-grid{grid-template-columns:1fr 1fr}}
 </style>
-<div class="heading"><div><div class="eyebrow">END-TO-END RESEARCH WORKFLOW</div><h1>Research Analytics Studio</h1><div class="sub">นำเข้าข้อมูล · ตั้งคำถามวิจัย · เลือกวิธีวิเคราะห์ · ตรวจสอบคุณภาพ · สร้างรายงาน</div></div><div class="date">RESEARCH ENGINE · v2.2</div></div>
+<div class="heading"><div><div class="eyebrow">END-TO-END RESEARCH WORKFLOW</div><h1>Research Analytics Studio</h1><div class="sub">นำเข้าข้อมูล · ตั้งคำถามวิจัย · เลือกวิธีวิเคราะห์ · ตรวจสอบคุณภาพ · สร้างรายงาน</div></div><div class="date">RESEARCH ENGINE · v2.3</div></div>
 <div class="rs-callout rs-warn"><b>Research sandbox:</b> เริ่มต้นด้วยข้อมูลจำลองที่ทำซ้ำได้ หรืออัปโหลด CSV ที่ไม่มีข้อมูลระบุตัวบุคคล ผลวิเคราะห์ในเบราว์เซอร์นี้เหมาะสำหรับการสำรวจและสาธิต ไม่ใช่การรับรองผลวิจัยหรือผลทางคลินิก ก่อนตีพิมพ์ต้องตรวจสอบสมมติฐาน วิธีจัดการข้อมูลสูญหาย การออกแบบการศึกษา และยืนยันผลด้วย R/Python/Stata หรือผู้เชี่ยวชาญสถิติ</div>
+<div class="rs-card" id="rsLiveContext" style="margin:14px 0;border:1px solid #cbd8e8;background:#f8fbff">
+ <div class="rs-row" style="justify-content:space-between"><div><div class="eyebrow">TAI-TH v2.3 · UNIFIED LIVE CONTEXT</div><h3 style="margin:4px 0">Case context & evidence tracking</h3><div class="rs-callout" style="margin-top:7px">บริบทนี้อ่านจาก Input Data ใน browser session เดียวกัน · ใช้รหัสเคสสมมติเท่านั้น · ไม่ใช่ระบบเวชระเบียนหรือฐานข้อมูลส่วนกลาง</div></div><div class="rs-row"><button class="rs-btn" onclick="rsLoadYouthDemoCase()">Load interactive demo case</button><button class="rs-btn alt" onclick="rsContextRender()">Refresh context</button></div></div>
+ <div class="rs-grid" style="margin-top:12px">
+  <div class="rs-card"><small>CASE ID</small><strong id="rsCtxCase" style="font-size:18px">—</strong><small id="rsCtxSource">ยังไม่มีบริบทเคส</small></div>
+  <div class="rs-card"><small>DATA COVERAGE</small><strong id="rsCtxCoverage">0 / 8</strong><small id="rsCtxCoverageNote">ยังไม่มีข้อมูล</small></div>
+  <div class="rs-card"><small>SAFETY CHECKS</small><strong id="rsCtxSafety">0 / 4</strong><small id="rsCtxSafetyNote">ยังประเมินไม่ครบ</small></div>
+  <div class="rs-card"><small>LAST UPDATE</small><strong id="rsCtxUpdated" style="font-size:18px">—</strong><small>Browser session only</small></div>
+ </div>
+ <div class="rs-layout">
+  <div class="rs-card"><h4 style="margin:0 0 8px">8-domain evidence map</h4><div id="rsCtxDomains" class="rs-scroll">รอข้อมูลจาก Input Data</div><div class="rs-callout" style="margin-top:8px" id="rsCtxMissing">ยังไม่มีข้อมูลให้ตรวจสอบ</div></div>
+  <div class="rs-card"><h4 style="margin:0 0 8px">Safety evidence checklist</h4><div id="rsCtxChecks">ยังไม่มีข้อมูลการประเมิน</div><div class="rs-callout rs-warn" style="margin-top:8px" id="rsCtxSafetyMeaning">0/4 ไม่ได้หมายถึงปลอดภัย แต่หมายถึงยังไม่มีหลักฐานการประเมินครบ</div></div>
+ </div>
+ <div class="rs-row"><span class="rs-chip" id="rsCtxProvenance">Provenance: not set</span><span class="rs-chip">Human review required</span><span class="rs-chip">No automated diagnosis or risk classification</span></div>
+</div>
 <div class="rs-row" style="margin:13px 0"><button class="rs-btn" onclick="rsLoadDemo()">Load reproducible demo dataset (n=600)</button><label class="rs-btn alt" for="rsFile" style="cursor:pointer">Import CSV</label><button class="rs-btn alt" onclick="rsImportSession()">Import TAI-TH session cohort</button><input id="rsFile" type="file" accept=".csv,.txt" style="display:none" onchange="rsImportFile(event)"><button class="rs-btn alt" onclick="rsExportDataset()">Export dataset CSV</button><button class="rs-btn alt" onclick="rsExportReport()">Export research report HTML</button></div>
 <div class="rs-grid">
 <div class="rs-card"><small>Dataset records</small><strong id="rsN">—</strong><small id="rsDatasetName">No dataset loaded</small></div>
@@ -657,7 +671,7 @@ function goYouthModule(id){const b=document.querySelector('.nav button[data-page
 function youthHubRender(){
  const st=window.TAI_TH_STATE||{},domains=st.domains||[];
  $("yhCase").textContent=st.caseCode||"ยังไม่ระบุ";
- $("yhComplete").textContent=domains.filter(x=>x.present).length+" / 8";
+ $("yhComplete").textContent=domains.filter(x=>x.present).length+" / "+domains.length;
  const sa=st.safetyAssessment||{complete:false,completed:0,total:4,status:"ยังประเมินไม่ครบ",checks:[{label:"Thai 9Q ข้อ 9",complete:false},{label:"8Q ครบ 8 ข้อ",complete:false},{label:"ความปลอดภัยจาก bullying",complete:false},{label:"ความปลอดภัยจากการทะเลาะวิวาท",complete:false}]};
  $("yhSafetyCount").textContent=(st.safetySignals||[]).length?String(st.safetySignals.length):sa.complete?"0 · ประเมินครบ":"ยังไม่ครบ";
  const safetyStatus=$("yhSafetyStatus");if(safetyStatus)safetyStatus.textContent=sa.status+" ("+sa.completed+"/"+sa.total+" checks)";
@@ -710,7 +724,6 @@ function syncYouthLiveState(){
  {title:"Tobacco / Vape",value:["ไม่เคยใช้","เคยทดลอง/เลิกแล้ว","บุหรี่มวน","บุหรี่ไฟฟ้า","Dual use"][tob]||"ยังไม่ระบุ",detail:"ใช้ "+days+" วัน/30 วัน · "+($("in_stage")?.selectedOptions[0]?.text||"Stage ยังไม่ระบุ"),status:tob>=2||days>0?"เชื่อม MI/Youth Tobacco Care":"ป้องกันการเริ่มใช้",kind:tob>=2||days>0?"review":"ok",present:$("in_tobacco")?.value!==""},
  {title:"Risk Behaviors",value:b.summary,detail:b.detail,status:b.currentDanger?"Human safety review":b.needsReview?"พูดคุยเป็นส่วนตัว":"ติดตาม",kind:b.currentDanger?"urgent":b.needsReview?"review":"ok",present:[b.sexual,b.substance,b.substanceFreq,b.weapon,b.fight,b.fightSafety].some(x=>x!=="unknown")},
  {title:"Protective Factors",value:b.trustedAdultLabel,detail:"ผู้ใหญ่ที่เด็กไว้วางใจและขอความช่วยเหลือได้",status:b.trustedAdult==="yes"?"มีปัจจัยปกป้อง":b.trustedAdult==="no"?"ช่วยเชื่อมผู้ใหญ่ที่ปลอดภัย":"สำรวจเพิ่มเติม",kind:b.trustedAdult==="no"?"review":"ok",present:b.trustedAdult!=="unknown"},
- {title:"Safety & Functioning",value:signals.length+" safety signal(s)",detail:"ทบทวนความปลอดภัยและผลกระทบต่อการเรียน/ชีวิต",status:signals.length?"บุคลากรต้องประเมิน":"ทบทวนเป็นระยะ",kind:signals.length?"urgent":"ok",present:$("in_bully_safety")?.value!=="0"||$("in_fight_safety")?.value!=="unknown"}
  ];
  const state={caseCode:($("in_casecode")?.value||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24),updatedAt:new Date().toISOString(),domains,safetySignals:signals,safetyAssessment,behavior:b,summary:{st5,gad,dep,ace,tob,days}};
  window.TAI_TH_STATE=state;
@@ -727,7 +740,7 @@ function syncYouthLiveState(){
  fighting_frequency:b.fight,fight_safety:b.fightSafety,trusted_adult:b.trustedAdult
  },"input_data");
  window.dispatchEvent(new CustomEvent("tai-th:state-updated",{detail:state}));
- const bar=$("taiLiveBar");if(bar)bar.innerHTML='<span><i class="live-dot"></i><strong>YOUTH LIVE CONTEXT</strong> · '+(state.caseCode||"ยังไม่ระบุรหัสเคส")+' · Data coverage '+domains.filter(x=>x.present).length+'/8 มิติ</span><span><b>'+safetyAssessment.status+'</b> · '+safetyAssessment.completed+'/'+safetyAssessment.total+' safety checks · Updated '+new Date(state.updatedAt).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+'</span>';
+ const bar=$("taiLiveBar");if(bar)bar.innerHTML='<span><i class="live-dot"></i><strong>YOUTH LIVE CONTEXT</strong> · '+(state.caseCode||"ยังไม่ระบุรหัสเคส")+' · Data coverage '+domains.filter(x=>x.present).length+'/'+domains.length+' มิติ</span><span><b>'+safetyAssessment.status+'</b> · '+safetyAssessment.completed+'/'+safetyAssessment.total+' safety checks · Updated '+new Date(state.updatedAt).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+'</span>';
  if($("ypDomains"))youthProfileRender();if($("yhDomains"))youthHubRender();
  const note=$("in_behavior_status");if(note)note.textContent=b.currentDanger?"พบสัญญาณความปลอดภัยที่ต้องประเมินโดยบุคลากรทันที":b.needsReview?"พบข้อมูลที่ควรพูดคุยและประเมินเพิ่มเติมแบบเป็นส่วนตัว":"ข้อมูลพฤติกรรมจะเชื่อมกับภาพรวมโดยไม่จัดสีหรือ class อัตโนมัติ";
  return state;
@@ -1231,5 +1244,54 @@ function rsDownload(content,name,type){const a=document.createElement("a"),url=U
 window.rsRunPCA=rsRunPCA;window.rsRunKmeans=rsRunKmeans;window.rsRunHierarchical=rsRunHierarchical;window.rsRunSupervised=rsRunSupervised;window.rsSendToLab=rsSendToLab;window.labImportResearchStudio=labImportResearchStudio;window.rsExportMlCSV=rsExportMlCSV;window.rsExportMlReport=rsExportMlReport;
  window.rsLoadDemo=rsLoadDemo;window.rsImportFile=rsImportFile;window.rsImportSession=rsImportSession;window.rsRunAnalysis=rsRunAnalysis;window.rsExportDataset=rsExportDataset;window.rsExportReport=rsExportReport;window.rsMethodHelp=rsMethodHelp;window.rsPowerHelp=rsPowerHelp;window.rsCalculatePower=rsCalculatePower;
 rsLoadDemo();rsMethodHelp();rsPowerHelp();
+})();
+</script>
+<script>
+(function(){
+ const $id=id=>document.getElementById(id);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ window.TAI_TH_CONTEXT_META=window.TAI_TH_CONTEXT_META||{source:"Input Data · browser session",synthetic:false};
+ window.rsContextRender=function(){
+  const st=window.TAI_TH_STATE||{},ds=st.domains||[],present=ds.filter(d=>d.present),missing=ds.filter(d=>!d.present);
+  const sa=st.safetyAssessment||{completed:0,total:4,complete:false,checks:[{label:"Thai 9Q ข้อ 9",complete:false},{label:"8Q ครบ 8 ข้อ",complete:false},{label:"ความปลอดภัยจาก bullying",complete:false},{label:"ความปลอดภัยจากการทะเลาะวิวาท",complete:false}],status:"ยังประเมินความปลอดภัยไม่ครบ"};
+  if($id("rsCtxCase"))$id("rsCtxCase").textContent=st.caseCode||"ยังไม่ระบุ";
+  if($id("rsCtxSource"))$id("rsCtxSource").textContent=st.caseCode?(window.TAI_TH_CONTEXT_META.source||"Input Data · browser session"):"ยังไม่มีรหัสเคสที่ระบุ";
+  if($id("rsCtxCoverage"))$id("rsCtxCoverage").textContent=present.length+" / "+(ds.length||8);
+  if($id("rsCtxCoverageNote"))$id("rsCtxCoverageNote").textContent=present.length===ds.length&&ds.length?"มีข้อมูลครบทุกมิติที่กำหนด":"ยังขาด "+missing.length+" มิติ";
+  if($id("rsCtxSafety"))$id("rsCtxSafety").textContent=sa.completed+" / "+sa.total;
+  if($id("rsCtxSafetyNote"))$id("rsCtxSafetyNote").textContent=sa.status;
+  if($id("rsCtxUpdated"))$id("rsCtxUpdated").textContent=st.updatedAt?new Date(st.updatedAt).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"—";
+  if($id("rsCtxDomains"))$id("rsCtxDomains").innerHTML=ds.length?'<table class="rs-table"><thead><tr><th>มิติ</th><th>หลักฐาน/สถานะ</th></tr></thead><tbody>'+ds.map(d=>'<tr><td>'+esc(d.title)+'</td><td><b>'+esc(d.present?"มีข้อมูล":"ยังไม่มีข้อมูล")+'</b><br>'+esc(d.value||"")+'<br><small>'+esc(d.detail||"")+'</small></td></tr>').join("")+'</tbody></table>':"รอข้อมูลจาก Input Data";
+  if($id("rsCtxMissing"))$id("rsCtxMissing").innerHTML=missing.length?"<b>มิติที่ยังไม่มีข้อมูล:</b> "+missing.map(d=>esc(d.title)).join(" · "):"มีข้อมูลในทุกมิติที่กำหนด (ไม่ได้หมายความว่าทุกตัวแปรผ่านการตรวจสอบคุณภาพ)";
+  if($id("rsCtxChecks"))$id("rsCtxChecks").innerHTML=(sa.checks||[]).map(c=>'<div style="padding:8px 0;border-bottom:1px solid #e5ebf2"><b>'+(c.complete?"✓":"○")+' '+esc(c.label)+'</b><span style="float:right">'+(c.complete?"ประเมินแล้ว":"ยังไม่ครบ")+'</span></div>').join("");
+  if($id("rsCtxSafetyMeaning"))$id("rsCtxSafetyMeaning").textContent=st.safetySignals?.length?"พบ "+st.safetySignals.length+" สัญญาณที่ต้องให้บุคลากรประเมิน · ไม่ส่งต่ออัตโนมัติ":!sa.complete?"ยังไม่สามารถสรุปว่าไม่พบความเสี่ยง · ตรวจรายการที่ยังขาดและใช้ดุลยพินิจของบุคลากร":"ไม่พบสัญญาณจากรายการที่ประเมินครบเท่านั้น · ไม่ใช่การรับรองว่าปลอดภัย";
+  if($id("rsCtxProvenance"))$id("rsCtxProvenance").textContent="Provenance: "+(window.TAI_TH_CONTEXT_META.synthetic?"SYNTHETIC DEMO CASE":"Input Data / session");
+ };
+ window.rsLoadYouthDemoCase=function(){
+  const set=(id,v)=>{const el=$id(id);if(el)el.value=String(v)};
+  set("in_casecode","TAI-DEMO-001");set("in_age","15–17 ปี");set("in_sex","female");set("in_unit","DEMO-UNIT");
+  set("in_tobacco",3);set("in_cigday",0);set("in_vapeday",1);set("in_usedays",4);set("in_stage","contemplation");set("in_vape",1);
+  set("in_bully_victim",2);set("in_bully_perp",0);set("in_bully_witness",1);set("in_cyber_victim",1);set("in_cyber_perp",0);set("in_cyber_witness",0);
+  set("in_bully_impact",2);set("in_bully_safety",0);set("in_bully_severe",0);set("in_bully_support",2);
+  set("in_fight","none");set("in_fight_safety","no");set("in_trusted_adult","yes");
+  ["st5","gad7","9q"].forEach(tool=>{
+   const vals=tool==="st5"?[1,0,1,0,0]:tool==="gad7"?[1,0,1,0,0,1,0]:[0,1,0,0,1,0,0,0,0];
+   vals.forEach((v,i)=>set("item_"+tool+"_"+i,v));
+  });
+  for(let i=0;i<8;i++)set("item_8q_"+i,0);
+  for(let i=0;i<13;i++)set("item_ace_"+i,i===0||i===4?1:0);
+  for(let i=0;i<3;i++)set("item_audit_"+i,0);
+  ["item_ptsd_event","item_ptsd_symptom","item_ptsd_impact"].forEach(id=>set(id,0));
+  if(typeof recalcItemScores==="function")recalcItemScores();
+  window.TAI_TH_CONTEXT_META={source:"Synthetic demo case · generated in browser",synthetic:true};
+  if(typeof syncYouthLiveState==="function")syncYouthLiveState();
+  window.rsContextRender();
+  const notice=$id("rsCtxSafetyMeaning");if(notice)notice.textContent="ตัวอย่างสาธิต: กรอก safety evidence ครบ 4/4 และไม่มีสัญญาณที่ตั้งเงื่อนไขไว้ · ไม่ใช่การประเมินบุคคลจริง";
+ };
+ window.addEventListener("tai-th:state-updated",()=>window.rsContextRender());
+ document.addEventListener("input",e=>{if(e.target&&e.target.id&&e.target.id.startsWith("in_")){window.TAI_TH_CONTEXT_META=window.TAI_TH_CONTEXT_META?.synthetic?window.TAI_TH_CONTEXT_META:{source:"Input Data · browser session",synthetic:false};}});
+ document.addEventListener("change",e=>{if(e.target&&e.target.id&&e.target.id.startsWith("in_")){window.TAI_TH_CONTEXT_META=window.TAI_TH_CONTEXT_META?.synthetic?window.TAI_TH_CONTEXT_META:{source:"Input Data · browser session",synthetic:false};}});
+ document.addEventListener("DOMContentLoaded",()=>window.rsContextRender());
+ setTimeout(()=>window.rsContextRender(),0);
 })();
 </script>
