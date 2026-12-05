@@ -1020,10 +1020,10 @@ window.labRunExperiment=function(){
  try{
   if(!labDataset)throw Error("กรุณาโหลดข้อมูลก่อน");
   let t=+$("labClassTarget").value,pos=$("labPositive").value,levels=labLevels(t);if(levels.length!==2)throw Error("รองรับ binary outcome 2 กลุ่ม");
-  let m=labMatrix(t),by=new Map(m.rows.map(o=>[o.i,o.z])),a=labDataset.records.map((r,i)=>by.has(i)?{x:by.get(i),y:r[t]===pos?1:0}:null).filter(Boolean),X=a.map(o=>o.x),y=a.map(o=>o.y),k=$("labValidation").value==="kfold"?5:2,seed=Number($("labSeed").value)||20261205;
+  let m=labMatrix(t),by=new Map(m.rows.map(o=>[o.i,o.x])),a=labDataset.records.map((r,i)=>by.has(i)?{x:by.get(i),y:r[t]===pos?1:0}:null).filter(Boolean),X=a.map(o=>o.x),y=a.map(o=>o.y),k=$("labValidation").value==="kfold"?5:2,seed=Number($("labSeed").value)||20261205;
   if(a.length<30||y.filter(v=>v===1).length<k||y.filter(v=>v===0).length<k)throw Error("complete cases ≥30 และแต่ละ class ต้องมีอย่างน้อย "+k+" ราย");
   let names=["Logistic Regression","Gaussian Naive Bayes","Random Forest"],out={};
-  names.forEach((name,mi)=>{let pp=Array(y.length),ff=folds(y,k,seed+mi*97);ff.forEach((test,fi)=>{let set=new Set(test),tr=y.map((_,i)=>i).filter(i=>!set.has(i)),model=fit(name,tr.map(i=>X[i]),tr.map(i=>y[i]),seed+mi*1009+fi);model.pred(test.map(i=>X[i])).forEach((v,j)=>pp[test[j]]=v)});let met=labMetrics(y,pp,.5);out[name]={metrics:met,auc:labAUC(y,pp),pred:pp}});
+  names.forEach((name,mi)=>{let pp=Array(y.length),ff=folds(y,k,seed+mi*97);ff.forEach((test,fi)=>{let set=new Set(test),tr=y.map((_,i)=>i).filter(i=>!set.has(i)),rawTr=tr.map(i=>X[i]),rawTe=test.map(i=>X[i]),means=rawTr[0].map((_,j)=>rawTr.reduce((a,r)=>a+r[j],0)/rawTr.length),sds=rawTr[0].map((_,j)=>Math.sqrt(rawTr.reduce((a,r)=>a+(r[j]-means[j])**2,0)/rawTr.length)||1),scale=rows=>rows.map(r=>r.map((v,j)=>(v-means[j])/sds[j])),model=fit(name,scale(rawTr),tr.map(i=>y[i]),seed+mi*1009+fi);model.pred(scale(rawTe)).forEach((v,j)=>pp[test[j]]=v)});let met=labMetrics(y,pp,.5);out[name]={metrics:met,auc:labAUC(y,pp),pred:pp}});
   let selected=$("labClassAlgo").value==="rf"?names[2]:$("labClassAlgo").value==="naive"?names[1]:names[0],z=out[selected];
   labLastExperiment={dataset:labDataset.name,target:labDataset.headers[t],positiveClass:pos,validation:k+"-fold stratified cross-validation",seed,n:a.length,features:m.cols.map(c=>c.name),comparison:names.map(name=>({model:name,...out[name].metrics,auc:out[name].auc})),selectedModel:selected,at:new Date().toISOString()};
   labLastModel={type:"classification",algorithm:selected,target:labDataset.headers[t],features:m.cols.map(c=>c.name),validation:labLastExperiment.validation,metrics:z.metrics,auc:z.auc,n:a.length,trainedAt:labLastExperiment.at,parameters:selected==="Random Forest"?{trees:45,maxDepth:5,minLeaf:4}:{}};
@@ -1031,6 +1031,7 @@ window.labRunExperiment=function(){
   $("labRocResult").innerHTML='<div class="cardtitle">ROC Curve · '+selected+' · AUC '+z.auc.toFixed(3)+'</div>'+rocSVG(y,z.pred);$("labLog").textContent="Model comparison complete · "+k+"-fold CV · "+selected+" AUC "+z.auc.toFixed(3);
  }catch(e){$("labExperimentResult").textContent=e.message;$("labRocResult").textContent=""}
 };
+window.labAUC=function(y,p){let a=p.map((v,i)=>({v,y:y[i]})).sort((x,z)=>x.v-z.v),pos=y.filter(Boolean).length,neg=y.length-pos;if(!pos||!neg)return NaN;let rankSum=0;for(let i=0;i<a.length;){let j=i+1;while(j<a.length&&a[j].v===a[i].v)j++;let rank=((i+1)+j)/2;for(let k=i;k<j;k++)if(a[k].y)rankSum+=rank;i=j}return(rankSum-pos*(pos+1)/2)/(pos*neg)};
 window.labRunClassification=function(){window.labRunExperiment()};
 window.labRunPCA=function(){
  try{
