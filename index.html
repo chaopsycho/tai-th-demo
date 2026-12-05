@@ -1099,7 +1099,7 @@ function rsGammaQ(a,x){
  const gln=(a)=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953];let y=a,tmp=a+5.5;tmp-=(a+.5)*Math.log(tmp);let ser=1.000000000190015;for(let j=0;j<6;j++)ser+=c[j]/++y;return -tmp+Math.log(2.5066282746310005*ser/a)};
  return Math.max(0,Math.min(1,Math.exp(-x+a*Math.log(x)-gln(a))*sum))
 }
-function rsChiP(x){return rsGammaQ(.5,x/2)}
+function rsChiP(x){return rsErfc(Math.sqrt(Math.max(0,x)/2))}
 function rsEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function rsTable(headers,rows){return '<div class="rs-scroll"><table class="rs-table"><thead><tr>'+headers.map(h=>"<th>"+h+"</th>").join("")+'</tr></thead><tbody>'+rows.map(r=>"<tr>"+r.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("")+'</tbody></table></div>'}
 function rsRunAnalysis(){
@@ -1108,7 +1108,7 @@ function rsRunAnalysis(){
  let html="",assumptions="",summary="";
  if(method==="descriptive"){
   const nums=rsHeaders.filter(h=>rsTypes[h]==="numeric"),cats=rsHeaders.filter(h=>rsTypes[h]==="categorical");
-  html="<h4>Numeric variables</h4>"+rsTable(["Variable","n","Missing","Mean","SD","Median","Min","Max"],nums.map(h=>{const a=rsRows.map(r=>rsNum(r[h])).filter(v=>v!==null).sort((a,b)=>a-b);return [rsEsc(h),a.length,rsRows.length-a.length,rsMean(a).toFixed(2),rsSD(a).toFixed(2),(a.length?a[Math.floor((a.length-1)/2)].toFixed(2):"—"),a[0]??"—",a[a.length-1]??"—"]}));
+  html="<h4>Numeric variables</h4>"+rsTable(["Variable","n","Missing","Mean","SD","Median","Min","Max"],nums.map(h=>{const a=rsRows.map(r=>rsNum(r[h])).filter(v=>v!==null).sort((a,b)=>a-b);return [rsEsc(h),a.length,rsRows.length-a.length,rsMean(a).toFixed(2),rsSD(a).toFixed(2),(a.length?(a.length%2?a[Math.floor(a.length/2)]:(a[a.length/2-1]+a[a.length/2])/2).toFixed(2):"—"),a[0]??"—",a[a.length-1]??"—"]}));
   html+="<h4>Categorical variables</h4>"+cats.map(h=>{const c={};rsRows.forEach(r=>{const v=String(r[h]??"(missing)");c[v]=(c[v]||0)+1});return "<b>"+rsEsc(h)+"</b>"+rsTable(["Category","n","%"],Object.entries(c).map(([k,v])=>[rsEsc(k),v,(100*v/rsRows.length).toFixed(1)+"%"]))}).join("");
   assumptions="ตรวจสอบ outliers, distribution, missingness และความหมาย/หน่วยของแต่ละตัวแปร";
   summary="Descriptive summary computed for "+nums.length+" numeric and "+cats.length+" categorical variables.";
