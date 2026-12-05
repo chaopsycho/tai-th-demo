@@ -190,7 +190,7 @@ export async function handleSmartCare(req,res) {
         const lat=Number(value("position.latitude","lat")),lon=Number(value("position.longitude","lon"));
         const locationAt=locationTimestamp(value("timestamp","server.timestamp","position.timestamp"),new Date().toISOString());
         const accuracyRaw=Number(value("position.accuracy","position.accuracy.horizontal","accuracy"));
-        const event={id:crypto.randomUUID(),patientCode:String(mapping.patientCode).toUpperCase(),deviceId:ident,type,level:levels[type],zone:String(mapping.zone||"").slice(0,80),lat:validLat(lat)&&validLon(lon)?lat:null,lon:validCoord(lat)&&validCoord(lon)?lon:null,locationAt:validCoord(lat)&&validCoord(lon)?locationAt:null,accuracyM:Number.isFinite(accuracyRaw)&&accuracyRaw>=0?accuracyRaw:null,telemetry,source:"flespi-wonlex",createdAt:new Date().toISOString(),status:"pending",assignee:null};
+        const event={id:crypto.randomUUID(),patientCode:String(mapping.patientCode).toUpperCase(),deviceId:ident,type,level:levels[type],zone:String(mapping.zone||"").slice(0,80),lat:validLat(lat)&&validLon(lon)?lat:null,lon:validLat(lat)&&validLon(lon)?lon:null,locationAt:validLat(lat)&&validLon(lon)?locationAt:null,accuracyM:Number.isFinite(accuracyRaw)&&accuracyRaw>=0?accuracyRaw:null,telemetry,source:"flespi-wonlex",createdAt:new Date().toISOString(),status:"pending",assignee:null};
         await saveEvent(event);const dispatch=await dispatchNext(event);await updateEvent(event);
         results.push({accepted:true,alarm:true,event:cleanEvent(event),dispatch:dispatch.responder?{responderId:dispatch.responder.id,distanceKm:dispatch.responder.distanceKm,method:dispatch.responder.matchMethod}:null,dispatchReason:dispatch.reason});
       }
