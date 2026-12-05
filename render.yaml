@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: tai-th-api
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_REALTIME_MODEL
+        value: gpt-realtime-2.1
+      - key: OPENAI_REALTIME_VOICE
+        value: ash
+      - key: ALLOWED_ORIGIN
+        value: https://chaopsycho.github.io
