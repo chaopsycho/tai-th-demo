@@ -50,7 +50,30 @@
 <div class="field"><label>8Q · Suicide risk (คะแนนรวม)</label><input id="in_8q" type="number" min="0" max="100" value="0" readonly></div>
 <div class="note">หากข้อคำถามเกี่ยวกับการทำร้ายตนเองในแบบประเมินเป็นบวก หรือ 8Q มีคะแนนมากกว่า 0 ต้องประเมินความปลอดภัยโดยบุคลากรทันทีตามแนวทางหน่วยงาน ไม่รอการจำแนกสี</div>
 </div>
-<div class="card"><div class="cardtitle">E. บันทึกเพิ่มเติมและการส่งต่อ</div>
+<div class="card" style="grid-column:1/-1"><div class="cardtitle">E. Bullying & Cyberbullying · การกลั่นแกล้งและความรุนแรงออนไลน์</div>
+<div class="carddesc">คัดกรองประสบการณ์ในช่วง 30 วันที่ผ่านมา แยกบทบาทผู้ถูกกระทำ ผู้กระทำ และผู้เห็นเหตุการณ์ ใช้เพื่อวางแผนช่วยเหลือ ไม่ใช้ตีตรา ลงโทษ หรือวินิจฉัยทางจิตเวช</div>
+<div class="note"><b>แนวทางถามอย่างปลอดภัย:</b> สัมภาษณ์เป็นส่วนตัว ใช้ภาษาที่ไม่ตัดสิน อธิบายขอบเขตการรักษาความลับตามกฎหมายและระบบคุ้มครองเด็ก ผู้รับบริการสามารถข้ามคำถามได้ ไม่ขอชื่อผู้เกี่ยวข้อง ภาพ คลิป ลิงก์ หรือรายละเอียดเนื้อหาทางเพศในแบบบันทึกนี้</div>
+<div class="grid two">
+<div><div class="cardtitle">1. Bullying · การกลั่นแกล้งแบบพบหน้า</div>
+<div class="field"><label>ถูกกลั่นแกล้งใน 30 วันที่ผ่านมา</label><select id="in_bully_victim"><option value="0">ไม่เคย / ไม่พบ</option><option value="1">เคยเกิดขึ้น 1 ครั้ง</option><option value="2">เกิดขึ้น 2–3 ครั้ง</option><option value="3">เกิดขึ้นประมาณสัปดาห์ละครั้ง</option><option value="4">เกิดขึ้นหลายครั้งต่อสัปดาห์/เกือบทุกวัน</option><option value="9">ไม่ประสงค์ตอบ / ยังไม่ทราบ</option></select></div>
+<div class="field"><label>เป็นผู้กระทำการกลั่นแกล้งผู้อื่น</label><select id="in_bully_perp"><option value="0">ไม่เคย / ไม่พบ</option><option value="1">เคยเกิดขึ้น 1 ครั้ง</option><option value="2">เกิดขึ้น 2–3 ครั้ง</option><option value="3">เกิดขึ้นประมาณสัปดาห์ละครั้ง</option><option value="4">เกิดขึ้นหลายครั้งต่อสัปดาห์/เกือบทุกวัน</option><option value="9">ไม่ประสงค์ตอบ / ยังไม่ทราบ</option></select></div>
+<div class="field"><label>พบเห็นเหตุการณ์กลั่นแกล้งผู้อื่น</label><select id="in_bully_witness"><option value="0">ไม่เคย / ไม่พบ</option><option value="1">เคยพบเห็น 1 ครั้ง</option><option value="2">พบเห็น 2–3 ครั้ง</option><option value="3">พบเห็นประมาณสัปดาห์ละครั้ง</option><option value="4">พบเห็นหลายครั้งต่อสัปดาห์/เกือบทุกวัน</option><option value="9">ไม่ประสงค์ตอบ / ยังไม่ทราบ</option></select></div>
+</div>
+<div><div class="cardtitle">2. Cyberbullying · การกลั่นแกล้งทางออนไลน์</div>
+<div class="field"><label>ถูกกลั่นแกล้งผ่านสื่อดิจิทัล/ออนไลน์</label><select id="in_cyber_victim"><option value="0">ไม่เคย / ไม่พบ</option><option value="1">เคยเกิดขึ้น 1 ครั้ง</option><option value="2">เกิดขึ้น 2–3 ครั้ง</option><option value="3">เกิดขึ้นประมาณสัปดาห์ละครั้ง</option><option value="4">เกิดขึ้นหลายครั้งต่อสัปดาห์/เกือบทุกวัน</option><option value="9">ไม่ประสงค์ตอบ / ยังไม่ทราบ</option></select></div>
+<div class="field"><label>เป็นผู้ส่งต่อ/โพสต์/กระทำการกลั่นแกล้งออนไลน์</label><select id="in_cyber_perp"><option value="0">ไม่เคย / ไม่พบ</option><option value="1">เคยเกิดขึ้น 1 ครั้ง</option><option value="2">เกิดขึ้น 2–3 ครั้ง</option><option value="3">เกิดขึ้นประมาณสัปดาห์ละครั้ง</option><option value="4">เกิดขึ้นหลายครั้งต่อสัปดาห์/เกือบทุกวัน</option><option value="9">ไม่ประสงค์ตอบ / ยังไม่ทราบ</option></select></div>
+<div class="field"><label>พบเห็นการกลั่นแกล้งทางออนไลน์</label><select id="in_cyber_witness"><option value="0">ไม่เคย / ไม่พบ</option><option value="1">เคยพบเห็น 1 ครั้ง</option><option value="2">พบเห็น 2–3 ครั้ง</option><option value="3">พบเห็นประมาณสัปดาห์ละครั้ง</option><option value="4">พบเห็นหลายครั้งต่อสัปดาห์/เกือบทุกวัน</option><option value="9">ไม่ประสงค์ตอบ / ยังไม่ทราบ</option></select></div>
+</div>
+</div>
+<div class="grid two">
+<div class="field"><label>ผลกระทบที่รายงาน (เลือกผลกระทบสูงสุด)</label><select id="in_bully_impact"><option value="0">ไม่พบผลกระทบ/ยังไม่ทราบ</option><option value="1">รู้สึกไม่สบายใจ กังวล หรือกลัว</option><option value="2">กระทบการนอน สมาธิ หรือความสัมพันธ์</option><option value="3">ไม่อยากไปโรงเรียน/ขาดเรียน/ผลการเรียนลดลง</option><option value="4">มีอาการทางกาย บาดเจ็บ หรือกระทบการใช้ชีวิตชัดเจน</option><option value="9">ไม่ประสงค์ตอบ</option></select></div>
+<div class="field"><label>ความปลอดภัยในปัจจุบัน</label><select id="in_bully_safety"><option value="0">ไม่พบภัยคุกคามเร่งด่วน</option><option value="1">ไม่แน่ใจ / ต้องประเมินเพิ่มเติม</option><option value="2">มีภัยคุกคามหรืออันตรายที่กำลังเกิดขึ้น</option><option value="9">ไม่ประสงค์ตอบ / ยังไม่ทราบ</option></select></div>
+<div class="field"><label>มีการข่มขู่ แบล็กเมล ติดตามคุกคาม หรือเผยแพร่ภาพส่วนตัวโดยไม่ได้ยินยอมหรือไม่</label><select id="in_bully_severe"><option value="0">ไม่พบ / ไม่ทราบ</option><option value="1">สงสัยหรือไม่แน่ใจ</option><option value="2">มีเหตุการณ์ดังกล่าว</option><option value="9">ไม่ประสงค์ตอบ</option></select></div>
+<div class="field"><label>ความช่วยเหลือที่ต้องการ</label><select id="in_bully_support"><option value="0">ยังไม่ต้องการ / ยังไม่ทราบ</option><option value="1">พูดคุยกับครู/อาจารย์ที่ไว้วางใจ</option><option value="2">ปรึกษานักจิตวิทยา/ผู้เชี่ยวชาญสุขภาพจิต</option><option value="3">ประสานผู้ปกครองหรือผู้ดูแลที่ปลอดภัย</option><option value="4">ต้องการความช่วยเหลือด้านความปลอดภัย/คุ้มครองเด็ก</option></select></div>
+</div>
+<div class="note" id="in_bully_status">ระบบจะสรุปสัญญาณและแนวทางช่วยเหลือในหน้า Comorbidity โดยไม่คำนวณเป็นคะแนนวินิจฉัยหรือปรับระดับสีอัตโนมัติ</div>
+</div>
+<div class="card"><div class="cardtitle">F. บันทึกเพิ่มเติมและการส่งต่อ</div>
 <div class="field"><label>หมายเหตุที่ไม่ระบุตัวบุคคล</label><textarea id="in_note" rows="4" placeholder="ข้อมูลประกอบการดูแลที่จำเป็น โดยไม่ใส่ชื่อหรือข้อมูลระบุตัวบุคคล"></textarea></div>
 <div class="field"><label>การส่งต่อ/ติดตาม</label><select id="in_referral"><option value="none">ยังไม่ได้ระบุ</option><option value="routine">นัดติดตามตามปกติ</option><option value="clinical">ส่งประเมินโดยบุคลากรสุขภาพ</option><option value="urgent">ส่งต่อเร่งด่วนตามระบบบริการ</option></select></div>
 <button class="btn primary" type="button" onclick="sendInputToComorbidity()">บันทึกข้อมูลและประมวลผล 8 สี →</button>
@@ -340,6 +363,14 @@ function sendInputToComorbidity(){
  for(const [id,max] of numeric){const el=$("in_"+id);if(el){const n=Number(el.value);if(!Number.isFinite(n)||n<0||n>max){$("inputStatus").textContent="ตรวจสอบข้อมูล: "+id+" ต้องอยู่ระหว่าง 0 ถึง "+max;el.focus();return}}}
  const q9=Number($("in_9q").value||0),phq=Number($("in_phq9").value||0);
  coSelfHarmFlag=Number($("item_9q_8")?.value||0)>0||Number($("item_phq9_8")?.value||0)>0;
+ const bval=id=>Number($( "in_"+id)?.value||0);
+ const roleIds=["bully_victim","bully_perp","bully_witness","cyber_victim","cyber_perp","cyber_witness"];
+ const roles=roleIds.map(id=>bval(id));
+ const impact=bval("bully_impact"),safety=bval("bully_safety"),severe=bval("bully_severe"),support=bval("bully_support");
+ const impactLabels={0:"ไม่พบผลกระทบ/ยังไม่ทราบ",1:"ความรู้สึกไม่สบายใจ กังวล หรือกลัว",2:"การนอน สมาธิ หรือความสัมพันธ์",3:"การมาเรียนหรือผลการเรียน",4:"อาการทางกาย/บาดเจ็บหรือการใช้ชีวิต"};
+ const supportLabels={0:"ยังไม่ต้องการ/ยังไม่ทราบ",1:"ครูหรืออาจารย์ที่ไว้วางใจ",2:"นักจิตวิทยาหรือผู้เชี่ยวชาญสุขภาพจิต",3:"ผู้ปกครองหรือผู้ดูแลที่ปลอดภัย",4:"ความช่วยเหลือด้านความปลอดภัย/คุ้มครองเด็ก"};
+ coBullyingSummary={roles,impact,impactLabel:impactLabels[impact]||"ไม่ประสงค์ตอบ",safety,severe,support,supportLabel:supportLabels[support]||"ไม่ระบุ",exposed:roles.some(v=>v>0&&v<9)};
+ $("in_bully_status").textContent=coBullyingSummary.exposed?"พบข้อมูลเกี่ยวข้องกับ bullying/cyberbullying · ระบบจะส่งสัญญาณเพื่อประเมินรายกรณี โดยไม่จัดระดับสีอัตโนมัติ": "ยังไม่พบการรายงานเหตุการณ์ หรือยังไม่มีข้อมูลที่ประสงค์เปิดเผย";
  if(!Array.from({length:5},(_,i)=>$("item_st5_"+i).value).every(v=>v!=="")||!Array.from({length:7},(_,i)=>$("item_gad7_"+i).value).every(v=>v!=="")||!Array.from({length:8},(_,i)=>$("item_8q_"+i).value).every(v=>v!=="")){$("inputStatus").textContent="กรุณาตอบ ST-5, GAD-7 และ 8Q ให้ครบทุกข้อก่อนส่งผล";return}
  if(!Array.from({length:9},(_,i)=>$("item_9q_"+i).value).every(v=>v!=="")&&!Array.from({length:9},(_,i)=>$("item_phq9_"+i).value).every(v=>v!=="")){$("inputStatus").textContent="กรุณาทำ 9Q หรือ PHQ-9 ให้ครบอย่างน้อยหนึ่งเครื่องมือ";return}
  if(!Array.from({length:3},(_,i)=>$("item_audit_"+i).value).every(v=>v!=="")||!Array.from({length:13},(_,i)=>$("item_ace_"+i).value).every(v=>v!=="")){$("inputStatus").textContent="กรุณาตอบ AUDIT-C และ ACE-IQ ให้ครบ หรือเลือกสถานะไม่ประสงค์ตอบในทุกข้อก่อนส่ง";return}
@@ -350,6 +381,7 @@ function sendInputToComorbidity(){
  $("inputStatus").textContent="ส่งข้อมูลสำเร็จ · ผลการจำแนกแสดงในหน้า Comorbidity & 8-Color แล้ว";
 }
 let coSelfHarmFlag=false;
+let coBullyingSummary=null;
 function runComorbidity(){
  const v=id=>Number($("co_"+id).value||0),safe=(id,max)=>{let x=v(id);return Number.isFinite(x)&&x>=0&&x<=max?x:0};
  const dx=["dm","ht","lipid","cvd","stroke"].map(k=>safe(k,4));
@@ -358,6 +390,12 @@ function runComorbidity(){
  const ace=safe("ace",13),st5=safe("st5",15),gad=safe("gad7",21),q9=safe("9q",27),phq=safe("phq9",27),q8=safe("8q",100),ptsd=$("co_ptsd").value,evali=safe("evali",2),vape=safe("vape",1),tobacco=safe("tobacco",4),weight=safe("weight",2);
  let level=0,reasons=[];const raise=(n,s)=>{level=Math.max(level,n);reasons.push(s)};
  if(coSelfHarmFlag)raise(5,"ข้อคำถามเรื่องความคิดทำร้ายตนเองใน 9Q/PHQ-9 เป็นบวก: ต้องประเมินความปลอดภัยโดยบุคลากรทันที");
+ if(coBullyingSummary&&coBullyingSummary.exposed){
+   reasons.push("พบประสบการณ์ bullying/cyberbullying หรือเกี่ยวข้องในบทบาทผู้ถูกกระทำ ผู้กระทำ หรือผู้เห็นเหตุการณ์: ประเมินเป็นรายกรณีและใช้แนวทางไม่ตีตรา");
+   if(coBullyingSummary.impact>0)reasons.push("มีผลกระทบจาก bullying/cyberbullying ที่รายงาน: "+coBullyingSummary.impactLabel);
+   if(coBullyingSummary.safety===2||coBullyingSummary.severe===2)reasons.push("สัญญาณคุ้มครองเร่งด่วนจาก bullying/cyberbullying: ต้องประเมินความปลอดภัยและประสานผู้รับผิดชอบทันที");
+   else if(coBullyingSummary.safety===1||coBullyingSummary.severe===1)reasons.push("มีข้อสงสัยด้านความปลอดภัยจาก bullying/cyberbullying: ต้องซักถามเพิ่มเติมอย่างเป็นส่วนตัว");
+ }
  if(alcohol)raise(2,"AUDIT-C ถึงจุดคัดกรองบวก: ประเมินต่อด้วย AUDIT/brief intervention");
  if(ace>0)reasons.push("พบ ACE exposure: ใช้ trauma-informed care ไม่ตีตรา");
  if(st5>=5)raise(st5>=10?4:st5>=8?3:2,"ST-5: ความเครียดระดับที่ควรช่วยเหลือ");
@@ -383,6 +421,11 @@ function runComorbidity(){
  const colors=[["ขาว","White · ปกติ","#f8fafc","ไม่พบภาวะที่เข้าเกณฑ์เสี่ยงจากข้อมูลที่กรอก"],["เขียวอ่อน","Light Green · กลุ่มเสี่ยง","#9bd7a7","มีปัจจัยเสี่ยง/พฤติกรรมที่ควรป้องกัน"],["เขียวแก่","Dark Green · เริ่มมีภาวะสุขภาพ","#27865b","มีโรคหรือปัจจัยสุขภาพที่ต้องติดตาม"],["เหลือง","Yellow · ต้องติดตาม","#f2d34f","ควรให้คำปรึกษาและติดตาม"],["ส้ม","Orange · จัดการเชิงรุก","#ed9a38","มีอาการ/โรคร่วมที่ต้องประเมินและจัดแผน"],["แดง","Red · ความเสี่ยงสูง","#d94b4b","มีหลายโรคร่วมหรืออาการรุนแรง"],["เทา","Grey · ซับซ้อนหลายมิติ","#84909e","ต้องจัดการรายกรณี/ทีมสหวิชาชีพ"],["ดำ","Black · ภาวะแทรกซ้อน/เร่งด่วน","#273142","มีภาวะแทรกซ้อนหรือสัญญาณที่ต้องประเมินเร่งด่วน"]];
  const c=colors[Math.min(7,level)];
  let care=[];
+ if(coBullyingSummary&&coBullyingSummary.exposed){
+   care.push("<b>Bullying/Cyberbullying:</b> รับฟังอย่างไม่ตัดสิน แยกสัมภาษณ์ผู้เกี่ยวข้อง ประเมินความปลอดภัยและผลกระทบ วางแผนหยุดการกลั่นแกล้งและติดตามร่วมกับโรงเรียน/ผู้ดูแลที่ปลอดภัย");
+   if(coBullyingSummary.support>0)care.push("<b>การช่วยเหลือตามความต้องการ:</b> "+coBullyingSummary.supportLabel);
+   if(coBullyingSummary.safety===2||coBullyingSummary.severe===2)care.unshift("<b>คุ้มครองเร่งด่วน:</b> อย่าปล่อยให้อยู่กับผู้คุกคามตามลำพัง ประสานผู้รับผิดชอบด้านคุ้มครองเด็ก/หน่วยงานที่เหมาะสมทันที ตามแนวทางและกฎหมายที่เกี่ยวข้อง หากมีอันตรายเฉียบพลันให้ติดต่อบริการฉุกเฉิน");
+ }
  if(alcohol)care.push("<b>ลดเหล้า:</b> ประเมิน AUDIT ฉบับเต็ม ให้ brief intervention และติดตาม/ส่งต่อ");
  if(tobacco>=2)care.push("<b>ลดบุหรี่:</b> ประเมิน Stage of Change/การพึ่งพานิโคติน วางแผนเลิกด้วย MI และส่งคลินิกเลิกบุหรี่");
  if(weight===2||diagnosed)care.push("<b>อาหาร:</b> ประเมินโภชนาการ ลดหวาน มัน เค็ม ตามโรคและแนวทางหน่วยบริการ");
