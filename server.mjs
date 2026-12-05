@@ -5,14 +5,14 @@ const API_KEY = process.env.OPENAI_API_KEY;
 const MODEL = process.env.OPENAI_MODEL || "gpt-6.2-astra";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "";
 const requestCounts = new Map();
-function rateLimited(req) {
+function rateLimited(req, max = 20) {
   const key = req.socket.remoteAddress || "unknown";
   const now = Date.now();
   const prior = requestCounts.get(key) || { count:0, reset:now + 10 * 60 * 1000 };
   if (now > prior.reset) { prior.count = 0; prior.reset = now + 10 * 60 * 1000; }
   prior.count += 1;
   requestCounts.set(key, prior);
-  return prior.count > 20;
+  return prior.count > max;
 }
 
 const stages = {
@@ -89,7 +89,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/health") return json(res, 200, { ok:true, service:"tai-th-ai-mi", model:MODEL, realtimeModel:process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2.1", realtimeConfigured:Boolean(API_KEY), aiConfigured:Boolean(API_KEY) });
 
   if (req.method === "POST" && req.url === "/api/realtime/session") {
-    if (rateLimited(req)) return json(res, 429, { error:"Too many voice sessions. Please wait before trying again." });
+    if (rateLimited(req, 5)) return json(res, 429, { error:"Too many voice sessions. Please wait before trying again." });
     if (!API_KEY) return json(res, 503, { error:"Realtime AI is not configured. Set OPENAI_API_KEY on the server." });
     try {
       const body = await readBody(req);
