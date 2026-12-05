@@ -62,6 +62,8 @@ const levels = { fall:"urgent",sos:"urgent",breath:"emergency",heart:"urgent",vi
 
 const appToken = process.env.SMARTCARE_APP_TOKEN || "";
 const deviceToken = process.env.SMARTCARE_DEVICE_TOKEN || "";
+const flespiToken = process.env.SMARTCARE_FLESPI_TOKEN || "";
+const deviceMap = (() => { try { return JSON.parse(process.env.SMARTCARE_DEVICE_MAP_JSON || "{}"); } catch { return {}; } })();
 const vapidPublic = process.env.VAPID_PUBLIC_KEY || "";
 const vapidPrivate = process.env.VAPID_PRIVATE_KEY || "";
 if (vapidPublic && vapidPrivate && process.env.VAPID_SUBJECT) {
@@ -131,9 +133,51 @@ export async function handleSmartCare(req,res) {
   const path=url.pathname;
   if (!path.startsWith("/api/smartcare/")) return false;
   if (req.method==="GET" && path==="/api/smartcare/status") {
-    return reply(res,200,{ok:true,service:"tai-th-smartcare",mode:"memory-prototype",deviceIngestConfigured:Boolean(deviceToken),operatorApiConfigured:Boolean(appToken),lineConfigured:Boolean(process.env.LINE_CHANNEL_ACCESS_TOKEN),smsConfigured:Boolean(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN),webPushConfigured:Boolean(vapidPublic&&vapidPrivate&&process.env.VAPID_SUBJECT),persistence:pool?"PostgreSQL persistent storage":"in-memory only; events reset when service restarts"});
+    return reply(res,200,{ok:true,service:"tai-th-smartcare",mode:pool?"postgresql":"memory-prototype",deviceIngestConfigured:Boolean(deviceToken),flespiWebhookConfigured:Boolean(flespiToken),operatorApiConfigured:Boolean(appToken),lineConfigured:Boolean(process.env.LINE_CHANNEL_ACCESS_TOKEN),smsConfigured:Boolean(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN),webPushConfigured:Boolean(vapidPublic&&vapidPrivate&&process.env.VAPID_SUBJECT),persistence:pool?"PostgreSQL persistent storage":"in-memory only; events reset when service restarts"});
   }
   if (pool && path!=="/api/smartcare/status") { try { await ensureSchema(); } catch(e) { console.error("Smart Care database unavailable:",e.message); return reply(res,503,{error:"Smart Care database unavailable"}); } }
+
+  if (path==="/api/smartcare/integrations/flespi" && req.method==="POST") {
+    if (!authorized(req,flespiToken)) return reply(res,401,{error:"Invalid Flespi webhook credential"});
+    try {
+      const payload=await body(req);
+      const messages=Array.isArray(payload)?payload:(Array.isArray(payload.messages)?payload.messages:[payload]);
+      const results=[];
+      for (const raw of messages) {
+        const ident=String(raw.ident||raw["device.ident"]||raw["device.id"]||"").trim();
+        const mapping=deviceMap[ident];
+        if (!mapping || !/^[A-Z0-9-]{3,24}$/.test(String(mapping.patientCode||""))) { results.push({accepted:false,reason:"unmapped_device"}); continue; }
+        const value=(...keys)=>{for(const k of keys){if(raw[k]!==undefined&&raw[k]!==null)return raw[k];}return undefined;};
+        const bool=(...keys)=>value(...keys)===true||value(...keys)===1||value(...keys)==="1";
+        const telemetry={
+          heartRate:Number.isFinite(Number(value("heart.rate","heartRate","hr")))?Number(value("heart.rate","heartRate","hr")):undefined,
+          spo2:Number.isFinite(Number(value("blood.oxygen.saturation","spo2","SpO2")))?Number(value("blood.oxygen.saturation","spo2","SpO2")):undefined,
+          battery:Number.isFinite(Number(value("battery.level","battery")))?Number(value("battery.level","battery")):undefined,
+          fallDetected:bool("fall.alarm.status","fallDetected"),
+          heartRateAlarm:bool("heart.rate.abnormal.alarm","heartRateAlarm"),
+          spo2Alarm:bool("blood.oxygen.abnormal.alarm","spo2.alarm","spo2Alarm"),
+          sos:bool("sos.alarm","sos"),
+          geofenceAlarm:bool("geofence.alarm","geofenceAlarm")
+        };
+        let type=null;
+        if(telemetry.sos) type="sos";
+        else if(telemetry.fallDetected) type="fall";
+        else if(telemetry.heartRateAlarm) type="heart";
+        else if(telemetry.spo2Alarm) type="breath";
+        else if(telemetry.geofenceAlarm) type="wander";
+        if(!type){results.push({accepted:true,alarm:false,deviceId:ident,telemetry});continue;}
+        const lat=Number(value("position.latitude","lat")),lon=Number(value("position.longitude","lon"));
+        const event={id:crypto.randomUUID(),patientCode:String(mapping.patientCode).toUpperCase(),deviceId:ident,type,level:levels[type],zone:String(mapping.zone||"").slice(0,80),lat:validCoord(lat)?lat:null,lon:validCoord(lon)?lon:null,telemetry,source:"flespi-wonlex",createdAt:new Date().toISOString(),status:"pending",assignee:null};
+        const responder=nearestResponder(event);
+        if(responder){event.assignee=responder.id;event.status="assigned";}
+        await saveEvent(event);
+        event.notificationResults=await notify(event,responder);
+        await updateEvent(event);
+        results.push({accepted:true,alarm:true,event:cleanEvent(event),dispatch:responder?{responderId:responder.id}:null});
+      }
+      return reply(res,202,{ok:true,results});
+    } catch(e) { return reply(res,400,{error:e.message==="Payload too large"?e.message:"Invalid Flespi payload"}); }
+  }
   if (path==="/api/smartcare/device/ingest" && req.method==="POST") {
     if (!authorized(req,deviceToken)) return reply(res,401,{error:"Invalid device credential"});
     try {
