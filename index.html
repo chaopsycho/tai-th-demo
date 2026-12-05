@@ -29,7 +29,7 @@ main.main{height:auto!important;min-height:100vh;min-height:100dvh;overflow:visi
 #research.page.active{display:block!important;visibility:visible!important;opacity:1}
 .page.active{display:block}
 </style></head><body><aside class="side"><div class="brand"><div class="logo">T</div><div><strong>TAI-TH</strong><small>PUBLIC HEALTH INTELLIGENCE</small></div></div><div class="navlabel">WORKSPACE</div><nav class="nav">
-<button data-page="workbench"><span class="ico">▦</span><span>Youth Intelligence Workbench</span></button><button data-page="intelligence"><span class="ico">◈</span><span>Integrated Intelligence & Research</span></button><button type="button" onclick="event.stopPropagation();window.location.href='research-studio.html'"><span class="ico">∑</span><span>Research Analytics Studio</span></button><button class="active" data-page="overview"><span class="ico">◫</span><span>Executive Overview</span></button><button data-page="youthhub"><span class="ico">✦</span><span>Youth Intelligence Hub</span></button><button data-page="inputdata"><span class="ico">✎</span><span>Input Data</span></button><button data-page="population"><span class="ico">◉</span><span>Population Analytics</span></button><button data-page="laboratory"><span class="ico">⌘</span><span>AI / ML Laboratory</span></button><button data-page="segments"><span class="ico">◌</span><span>Risk Segmentation</span></button><button data-page="prediction"><span class="ico">⌁</span><span>Risk Prediction</span></button><button data-page="comorbidity"><span class="ico">✚</span><span>Comorbidity & 8-Color</span></button><button data-page="dictionary"><span class="ico">▤</span><span>Data Dictionary</span></button><button data-page="counseling"><span class="ico">♡</span><span>AI Counseling Center</span></button><button data-page="smartcare"><span class="ico">⌖</span><span>Smart Care & Safety</span></button><button data-page="evaluation"><span class="ico">▦</span><span>Evaluation Workspace</span></button><button data-page="youthcare"><span class="ico">♡</span><span>Youth Tobacco Care</span></button><button data-page="youthprofile"><span class="ico">✧</span><span>Youth Psychosocial Profile</span></button><button data-page="spatial"><span class="ico">⌖</span><span>Spatial 8-Color</span></button></nav><div class="sidefoot">TAI-TH PLATFORM<br>Prototype v0.8 · Realtime Voice Agent<br>© 2026</div></aside>
+<button data-page="workbench"><span class="ico">▦</span><span>Youth Intelligence Workbench</span></button><button data-page="intelligence"><span class="ico">◈</span><span>Integrated Intelligence & Research</span></button><button data-page="research"><span class="ico">∑</span><span>Research Analytics Studio</span></button><button class="active" data-page="overview"><span class="ico">◫</span><span>Executive Overview</span></button><button data-page="youthhub"><span class="ico">✦</span><span>Youth Intelligence Hub</span></button><button data-page="inputdata"><span class="ico">✎</span><span>Input Data</span></button><button data-page="population"><span class="ico">◉</span><span>Population Analytics</span></button><button data-page="laboratory"><span class="ico">⌘</span><span>AI / ML Laboratory</span></button><button data-page="segments"><span class="ico">◌</span><span>Risk Segmentation</span></button><button data-page="prediction"><span class="ico">⌁</span><span>Risk Prediction</span></button><button data-page="comorbidity"><span class="ico">✚</span><span>Comorbidity & 8-Color</span></button><button data-page="dictionary"><span class="ico">▤</span><span>Data Dictionary</span></button><button data-page="counseling"><span class="ico">♡</span><span>AI Counseling Center</span></button><button data-page="smartcare"><span class="ico">⌖</span><span>Smart Care & Safety</span></button><button data-page="evaluation"><span class="ico">▦</span><span>Evaluation Workspace</span></button><button data-page="youthcare"><span class="ico">♡</span><span>Youth Tobacco Care</span></button><button data-page="youthprofile"><span class="ico">✧</span><span>Youth Psychosocial Profile</span></button><button data-page="spatial"><span class="ico">⌖</span><span>Spatial 8-Color</span></button></nav><div class="sidefoot">TAI-TH PLATFORM<br>Prototype v0.8 · Realtime Voice Agent<br>© 2026</div></aside>
 <main class="main"><div class="top"><div class="crumb">TAI-TH / <b id="crumb">Executive Overview</b></div><div><span class="pill" id="platformProvenance" title="สถานะสภาพแวดล้อมของ prototype; แหล่งข้อมูลของชุดวิเคราะห์จะแสดงแยกใน Research Analytics Studio">● PLATFORM DEMO ENVIRONMENT</span><span class="avatar">TH</span></div></div><div class="tai-livebar" id="taiLiveBar"><span><i class="live-dot"></i><strong>YOUTH LIVE CONTEXT</strong> · ยังไม่มีข้อมูลเคสใน session นี้</span><span>Real-time sync · Browser session only</span></div>
 <section class="page" id="workbench">
 <div class="heading"><div><div class="eyebrow">UNIFIED DATA & ANALYTICS WORKSPACE</div><h1>Youth Intelligence Workbench</h1><div class="sub">พื้นที่ทำงานเดียวสำหรับนำเข้าข้อมูล สำรวจ เตรียมข้อมูล ทดลองวิเคราะห์ และเชื่อมผลกับการดูแลเยาวชน</div></div><div class="date">HYBRID ENGINE · v1.2 CONNECTED SESSION WORKSPACE</div></div>
@@ -355,115 +355,15 @@ main.main{height:auto!important;min-height:100vh;min-height:100dvh;overflow:visi
 <tr><td>Governance</td><td>Consent, role access, privacy, provenance</td><td>ยังไม่ใช่ production</td><td>RBAC, encryption, ethics, retention policy</td></tr>
 </tbody></table></div>
 
-<section class="page" id="research">
-<style>
-#research .rs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
-#research .rs-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}
-#research .rs-card small{display:block;color:var(--muted);font-size:11px}
-#research .rs-card strong{display:block;font-size:24px;margin:6px 0;color:#182b49}
-#research .rs-layout{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:13px 0}
-#research .rs-field{display:grid;gap:5px;margin:9px 0;font-size:12px;color:#52647c}
-#research input,#research select,#research textarea{width:100%;border:1px solid #dce4ef;border-radius:8px;padding:10px;background:#fff;color:#18243a;font:inherit}
-#research textarea{min-height:70px;resize:vertical}
-#research .rs-btn{border:0;border-radius:8px;padding:10px 14px;background:#172b4d;color:#fff;cursor:pointer;font-size:12px;font-weight:700}
-#research .rs-btn.alt{background:#eaf0f8;color:#263b59}
-#research .rs-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#research .rs-table{width:100%;border-collapse:collapse;font-size:12px}
-#research .rs-table th,#research .rs-table td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-#research .rs-table th{color:#718096;font-weight:650}
-#research .rs-callout{padding:11px 13px;background:#f2f7fc;border:1px solid #dfe9f5;border-radius:9px;font-size:12px;line-height:1.65;color:#41536c}
-#research .rs-warn{background:#fff8e9;border-color:#f2e1bd;color:#75531b}
-#research .rs-good{background:#eef8f3;border-color:#d3ebdf;color:#236346}
-#research .rs-scroll{overflow:auto}
-#research .rs-chip{display:inline-block;background:#edf3fa;border-radius:20px;padding:5px 9px;font-size:10px;margin:2px;color:#405775}
-@media(max-width:900px){#research .rs-grid{grid-template-columns:repeat(2,1fr)}#research .rs-layout{grid-template-columns:1fr}}
-@media(max-width:560px){#research .rs-grid{grid-template-columns:1fr 1fr}}
-</style>
-<div class="heading"><div><div class="eyebrow">END-TO-END RESEARCH WORKFLOW</div><h1>Research Analytics Studio</h1><div class="sub">นำเข้าข้อมูล · ตั้งคำถามวิจัย · เลือกวิธีวิเคราะห์ · ตรวจสอบคุณภาพ · สร้างรายงาน</div></div><div class="date">RESEARCH ENGINE · v2.3</div></div>
-<div class="rs-card" id="rsQuickStart" style="margin:14px 0;border:2px solid #9bb8df;background:linear-gradient(135deg,#f4f8ff,#ffffff)">
- <div class="rs-row" style="justify-content:space-between;align-items:center">
-  <div><div class="eyebrow">START HERE</div><h3 style="margin:2px 0 4px;color:#18345c">Research Quick Start</h3><div class="sub">เริ่มนำเข้าข้อมูลและเปิดเครื่องมือวิเคราะห์ได้จากจุดนี้</div></div>
-  <span class="rs-chip" style="font-size:11px">QUICK ACCESS</span>
- </div>
- <div class="rs-row" style="margin-top:12px">
-  <button class="rs-btn" style="padding:12px 16px;font-size:13px" onclick="rsLoadDemo()">1 · Load demo dataset (n=600)</button>
-  <label class="rs-btn alt" style="padding:12px 16px;font-size:13px;cursor:pointer" for="rsFile">2 · Import CSV</label>
-  <button class="rs-btn alt" style="padding:12px 16px;font-size:13px" onclick="rsImportSession()">3 · Import TAI-TH cohort</button>
- </div>
- <div class="rs-row" style="margin-top:9px">
-  <button class="rs-btn alt" onclick="document.getElementById('rsAnalysisPlan').scrollIntoView({behavior:'smooth',block:'start'})">Open statistical analysis tools ↓</button>
-  <button class="rs-btn alt" onclick="document.getElementById('rsMlStudio').scrollIntoView({behavior:'smooth',block:'start'})">Open AI / ML tools ↓</button>
- </div>
- <div class="rs-callout" style="margin-top:10px">แนะนำ: กด Load demo dataset ก่อน จากนั้นเลื่อนลงไปที่ Analysis plan เพื่อเลือกสถิติ หรือเปิด AI / ML tools เพื่อทำ PCA, clustering และ supervised learning</div>
-</div>
-
-<div class="rs-card" id="rsNationalTobacco" style="margin:14px 0;border:2px solid #b8d9d2;background:linear-gradient(135deg,#f2fbf8,#ffffff)">
- <div class="eyebrow">NATIONAL TOBACCO INTELLIGENCE DATASET · v1.0</div>
- <div class="rs-row" style="justify-content:space-between;align-items:center">
-  <div><h3 style="margin:3px 0;color:#153d3a">NSO + GYTS Thailand · Synthetic 200,000 cases</h3><div class="sub">สร้างข้อมูลจำลองแบบแยก Adult / Youth cohorts พร้อม Codebook และ Source Mapping</div></div>
-  <span class="rs-chip">DETERMINISTIC · SEED 20261205</span>
- </div>
- <div class="rs-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0">
-  <div class="rs-card"><small>NSO Adult cohort</small><strong>160,000</strong><small>อายุ 15 ปีขึ้นไป · reference 2024</small></div>
-  <div class="rs-card"><small>GYTS Youth cohort</small><strong>40,000</strong><small>อายุ 13–15 ปี · reference 2022</small></div>
-  <div class="rs-card"><small>Total synthetic records</small><strong>200,000</strong><small>แยกไฟล์ตาม cohort เพื่อป้องกันการปะปน</small></div>
- </div>
- <div class="rs-callout rs-warn"><b>ข้อมูลสังเคราะห์เท่านั้น:</b> ไม่ใช่ microdata จริงจาก NSO หรือ GYTS และไม่ใช่ตัวแทนประชากรที่ใช้ประมาณ prevalence จริง ตัวเลขระดับประเทศใช้เป็น calibration anchors เท่านั้น ตัวแปรที่ไม่มีในรายงานต้นทางเป็นสมมติฐานจำลองเพื่อทดสอบ ML workflow</div>
- <div class="rs-row" style="margin-top:12px">
-  <button class="rs-btn" id="rsGenerateNational" onclick="rsGenerateNationalTobacco()">Generate & download 200,000 cases</button>
-  <button class="rs-btn alt" onclick="rsLoadNationalPreview()">Load 2,000-case preview into Research Analytics</button>
-  <button class="rs-btn alt" onclick="rsDownloadNationalCodebook()">Download Codebook + Source Mapping</button>
- </div>
- <div id="rsNationalStatus" class="rs-callout" style="margin-top:10px">พร้อมสร้างข้อมูล Adult 160,000 และ Youth 40,000 แยกเป็น CSV สองไฟล์ พร้อม Codebook</div>
- <div id="rsNationalDownloads" class="rs-row" style="display:none;margin-top:9px"><button class="rs-btn" onclick="rsDownloadNationalFile('adult')">Download Adult CSV</button><button class="rs-btn" onclick="rsDownloadNationalFile('youth')">Download Youth CSV</button><button class="rs-btn alt" onclick="rsDownloadNationalFile('qa')">Download QA JSON</button></div>
- <div class="rs-row" style="margin-top:8px">
-  <span class="rs-chip">Adult targets: current smoking 16.5% · e-cigarette 1.5%</span>
-  <span class="rs-chip">Youth targets: current tobacco 12.5% · cigarette 8.1% · e-cigarette 17.6%</span>
- </div>
- <div class="sub" style="margin-top:8px">NSO: 2024 Survey on Smoking and Drinking Situation of Population · GYTS: Thailand 2022 public-use survey. Youth cohort follows the school-based sampling population; it does not represent all Thai adolescents.</div>
-</div>
-<div class="rs-callout rs-warn"><b>Research sandbox:</b> เริ่มต้นด้วยข้อมูลจำลองที่ทำซ้ำได้ หรืออัปโหลด CSV ที่ไม่มีข้อมูลระบุตัวบุคคล ผลวิเคราะห์ในเบราว์เซอร์นี้เหมาะสำหรับการสำรวจและสาธิต ไม่ใช่การรับรองผลวิจัยหรือผลทางคลินิก ก่อนตีพิมพ์ต้องตรวจสอบสมมติฐาน วิธีจัดการข้อมูลสูญหาย การออกแบบการศึกษา และยืนยันผลด้วย R/Python/Stata หรือผู้เชี่ยวชาญสถิติ</div>
-<div class="rs-card" id="rsLiveContext" style="margin:14px 0;border:1px solid #cbd8e8;background:#f8fbff">
- <div class="rs-row" style="justify-content:space-between"><div><div class="eyebrow">TAI-TH v2.3 · UNIFIED LIVE CONTEXT</div><h3 style="margin:4px 0">Case context & evidence tracking</h3><div class="rs-callout" style="margin-top:7px">บริบทนี้อ่านจาก Input Data ใน browser session เดียวกัน · ใช้รหัสเคสสมมติเท่านั้น · ไม่ใช่ระบบเวชระเบียนหรือฐานข้อมูลส่วนกลาง</div></div><div class="rs-row"><button class="rs-btn" onclick="rsLoadYouthDemoCase()">Load interactive demo case</button><button class="rs-btn alt" onclick="rsContextRender()">Refresh context</button></div></div>
- <div class="rs-grid" style="margin-top:12px">
-  <div class="rs-card"><small>CASE ID</small><strong id="rsCtxCase" style="font-size:18px">—</strong><small id="rsCtxSource">ยังไม่มีบริบทเคส</small></div>
-  <div class="rs-card"><small>DATA COVERAGE</small><strong id="rsCtxCoverage">0 / 8</strong><small id="rsCtxCoverageNote">ยังไม่มีข้อมูล</small></div>
-  <div class="rs-card"><small>SAFETY CHECKS</small><strong id="rsCtxSafety">0 / 4</strong><small id="rsCtxSafetyNote">ยังประเมินไม่ครบ</small></div>
-  <div class="rs-card"><small>LAST UPDATE</small><strong id="rsCtxUpdated" style="font-size:18px">—</strong><small>Browser session only</small></div>
- </div>
- <div class="rs-layout">
-  <div class="rs-card"><h4 style="margin:0 0 8px">8-domain evidence map</h4><div id="rsCtxDomains" class="rs-scroll">รอข้อมูลจาก Input Data</div><div class="rs-callout" style="margin-top:8px" id="rsCtxMissing">ยังไม่มีข้อมูลให้ตรวจสอบ</div></div>
-  <div class="rs-card"><h4 style="margin:0 0 8px">Safety evidence checklist</h4><div id="rsCtxChecks">ยังไม่มีข้อมูลการประเมิน</div><div class="rs-callout rs-warn" style="margin-top:8px" id="rsCtxSafetyMeaning">0/4 ไม่ได้หมายถึงปลอดภัย แต่หมายถึงยังไม่มีหลักฐานการประเมินครบ</div></div>
- </div>
- <div class="rs-row"><span class="rs-chip" id="rsCtxProvenance">Provenance: not set</span><span class="rs-chip">Human review required</span><span class="rs-chip">No automated diagnosis or risk classification</span></div>
-</div>
-<div class="rs-row" style="margin:13px 0"><button class="rs-btn" onclick="rsLoadDemo()">Load reproducible demo dataset (n=600)</button><label class="rs-btn alt" for="rsFile" style="cursor:pointer">Import CSV</label><button class="rs-btn alt" onclick="rsImportSession()">Import TAI-TH session cohort</button><input id="rsFile" type="file" accept=".csv,.txt" style="display:none" onchange="rsImportFile(event)"><button class="rs-btn alt" onclick="rsExportDataset()">Export dataset CSV</button><button class="rs-btn alt" onclick="rsExportReport()">Export research report HTML</button></div>
-<div class="rs-grid">
-<div class="rs-card"><small>Dataset records</small><strong id="rsN">—</strong><small id="rsDatasetName">No dataset loaded</small></div>
-<div class="rs-card"><small>Variables</small><strong id="rsP">—</strong><small>Detected from imported data</small></div>
-<div class="rs-card"><small>Missing cells</small><strong id="rsMissing">—</strong><small>Data completeness check</small></div>
-<div class="rs-card"><small>Duplicate rows</small><strong id="rsDuplicates">—</strong><small>Exact row duplicates</small></div>
-</div>
-<div class="rs-layout">
-<div class="rs-card"><h3 style="margin:0 0 8px">01 · Research question builder</h3>
-<label class="rs-field">Research title<input id="rsTitle" value="Factors associated with current tobacco use among adolescents"></label>
-<label class="rs-field">Research question<textarea id="rsQuestion">Are psychosocial distress and bullying exposure associated with current tobacco use among adolescents?</textarea></label>
-<div class="rs-layout" style="gap:8px;margin:0"><label class="rs-field">Study design<select id="rsDesign"><option>Cross-sectional</option><option>Cohort</option><option>Case-control</option><option>Quasi-experimental</option><option>Randomized controlled trial</option><option>Ecological</option></select></label><label class="rs-field">Target population<input id="rsPopulation" value="Adolescents aged 13–19 years"></label></div>
-<label class="rs-field">Primary outcome<select id="rsOutcome"></select></label><label class="rs-field">Primary exposure / predictor<select id="rsExposure"></select></label><label class="rs-field">Advanced predictors (numeric; multi-select)<select id="rsPredictors" multiple size="5"></select><small>กด Cmd บน Mac เพื่อเลือกหลายตัว</small></label>
-</div>
-<div class="rs-card" id="rsAnalysisPlan"><h3 style="margin:0 0 8px">02 · Analysis plan</h3>
-<label class="rs-field">Choose analysis<select id="rsMethod" onchange="rsMethodHelp()"><option value="descriptive">Descriptive statistics & frequencies</option><option value="ttest">Independent samples t-test (Welch)</option><option value="chi">Chi-square test (2×2)</option><option value="correlation">Pearson correlation</option><option value="logistic">Binary logistic regression (1 predictor)</option><option value="multipleLinear">Multiple linear regression (OLS)</option><option value="multipleLogistic">Multiple logistic regression</option><option value="anova">One-way ANOVA</option><option value="ciMean">95% CI for a mean</option><option value="ciProp">95% CI for a proportion</option></select></label>
-<div class="rs-callout" id="rsMethodDescription">สรุปค่าเฉลี่ย ส่วนเบี่ยงเบนมาตรฐาน มัธยฐาน ค่าต่ำสุด-สูงสุด และความถี่ของตัวแปร</div>
-<div class="rs-field"><span>Analysis assumptions & notes</span><div id="rsAssumptions" class="rs-callout">ตรวจสอบชนิดตัวแปร ขนาดตัวอย่าง ข้อมูลสูญหาย และการกระจายก่อนตีความผล</div></div>
-<div class="rs-row"><button class="rs-btn" onclick="rsRunAnalysis()">Run analysis</button><span id="rsRunStatus" class="rs-chip">Ready</span></div>
-</div>
-</div>
-<div class="rs-layout">
-<div class="rs-card"><h3 style="margin:0 0 8px">03 · Data quality & dictionary</h3><div id="rsQuality" class="rs-callout">Load a dataset to inspect data quality.</div><div id="rsDictionary" class="rs-scroll" style="margin-top:10px"></div></div>
-<div class="rs-card"><h3 style="margin:0 0 8px">04 · Analysis results</h3><div id="rsResults" class="rs-callout">Run an analysis to generate results.</div></div>
-</div>
-<div class="rs-card" style="margin:13px 0"><h3>06 · Sample Size & Power Calculator</h3><div class="rs-layout"><div><label class="rs-field">Type<select id="rsPowerType" onchange="rsPowerHelp()"><option value="means">Two independent means</option><option value="proportions">Two independent proportions</option><option value="precision">Single proportion precision</option></select></label><div id="rsPowerFields"></div><button class="rs-btn" onclick="rsCalculatePower()">Calculate</button></div><div id="rsPowerExplanation" class="rs-callout">Enter assumptions</div></div><span id="rsPowerResult" class="rs-chip">Ready</span></div><div class="rs-card" style="margin:14px 0" id="rsMlStudio"><h3 style="margin:0 0 8px">TAI-TH v2.2 · ML & Advanced Research</h3><p class="rs-callout">ใช้ dataset เดียวกับ Research Analytics · ส่งต่อชุดข้อมูลไป AI/ML Laboratory ได้ · คำนวณภายใน browser</p><div class="rs-layout"><div><label class="rs-field">Numeric features for ML (เลือกได้หลายตัว)<select id="rsMlFeatures" multiple size="7"></select><small>ไม่รวม outcome โดยอัตโนมัติ · กด Cmd เพื่อเลือกหลายตัว</small></label><label class="rs-field">Number of clusters<select id="rsMlK"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label class="rs-field">Validation split<select id="rsMlSplit"><option value=".2" selected>80% train / 20% test</option><option value=".25">75% train / 25% test</option><option value=".3">70% train / 30% test</option></select></label><div class="rs-row"><button class="rs-btn" onclick="rsRunPCA()">Run PCA</button><button class="rs-btn" onclick="rsRunKmeans()">Run K-means</button><button class="rs-btn" onclick="rsRunHierarchical()">Hierarchical clustering</button></div><div class="rs-row" style="margin-top:8px"><button class="rs-btn" onclick="rsRunSupervised()">Train Random Forest + Logistic</button><button class="rs-btn alt" onclick="rsSendToLab()">Send dataset to AI/ML Lab</button></div></div><div><div class="rs-callout rs-warn">ข้อกำหนด: เลือกเฉพาะตัวแปรเชิงตัวเลขที่เหมาะสม ไม่ใช้รหัสบุคคลเป็น feature และกำหนด outcome แบบ 0/1 สำหรับ supervised learning เท่านั้น ผลเป็น exploratory model ไม่ใช่เครื่องมือวินิจฉัยหรือจัดระดับความเสี่ยงรายบุคคล</div><div id="rsMlStatus" class="rs-chip">Ready · Load a dataset first</div><div id="rsMlResults" class="rs-callout" style="margin-top:10px">PCA, clustering และ model validation จะปรากฏที่นี่</div></div></div><div class="rs-row" style="margin-top:10px"><button class="rs-btn alt" onclick="rsExportMlCSV()">Export ML results CSV</button><button class="rs-btn alt" onclick="rsExportMlReport()">Export ML report HTML</button></div></div><div class="rs-card"><h3 style="margin:0 0 8px">05 · Research report preview</h3><div id="rsReport" class="rs-callout">รายงานจะประกอบด้วย research question, dataset profile, methods, results, data quality และข้อจำกัด</div></div>
-<div class="rs-card" style="margin-top:13px"><h3 style="margin:0 0 8px">06 · Reproducibility record</h3><div id="rsRepro" class="rs-callout">ยังไม่มีการวิเคราะห์</div></div>
+<section class="page" id="research" style="padding:0;min-height:calc(100vh - 70px)">
+<iframe
+  id="researchStudioFrame"
+  title="TAI-TH Research Analytics Studio"
+  src="research-studio.html"
+  loading="eager"
+  style="display:block;width:100%;height:calc(100vh - 78px);min-height:850px;border:0;background:#f3f6fa"
+  allow="downloads">
+</iframe>
 </section></main>
 <script>window.TAI_TH_API_BASE = window.TAI_TH_API_BASE || "https://tai-th-api.onrender.com";</script>
 <script>
