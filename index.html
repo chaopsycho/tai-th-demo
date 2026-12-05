@@ -312,8 +312,8 @@
 @media(max-width:560px){#intelligence .intel-grid{grid-template-columns:1fr 1fr}#intelligence .intel-bar{grid-template-columns:95px 1fr 42px}}
 </style>
 <div class="heading"><div><div class="eyebrow">TAI-TH · INTEGRATED INTELLIGENCE & RESEARCH</div><h1>Public Health Intelligence + Research Analytics</h1><div class="sub">หนึ่งระบบสำหรับ situation awareness, population risk, advanced analytics, research evidence และการตัดสินใจเชิงพื้นที่</div></div><div class="date">DEMO ENGINE · SYNTHETIC DATA</div></div>
-<div class="intel-note"><b>โหมดสาธิต:</b> ข้อมูลทั้งหมดเป็นข้อมูลจำลองที่สร้างขึ้นในเบราว์เซอร์ ไม่ใช่ข้อมูลนักเรียนหรือข้อมูลสุขภาพจริง ผลวิเคราะห์ใช้สาธิตกระบวนการและไม่ควรนำไปอ้างอิงเป็นค่าประมาณประชากรจริงหรือใช้ตัดสินใจรายบุคคล</div>
-<div class="intel-actions"><button class="intel-btn" onclick="taiIntelGenerate()">สร้างชุดข้อมูลจำลอง 1,200 ราย</button><button class="intel-btn" onclick="taiIntelRun()">Run integrated analysis</button><button class="intel-btn secondary" onclick="taiIntelExport()">Export synthetic CSV</button></div>
+<div class="intel-note" id="tiDataNotice"><b>โหมดสาธิต:</b> ข้อมูลทั้งหมดเป็นข้อมูลจำลองที่สร้างขึ้นในเบราว์เซอร์ ไม่ใช่ข้อมูลนักเรียนหรือข้อมูลสุขภาพจริง ผลวิเคราะห์ใช้สาธิตกระบวนการและไม่ควรนำไปอ้างอิงเป็นค่าประมาณประชากรจริงหรือใช้ตัดสินใจรายบุคคล</div>
+<div class="intel-actions"><button class="intel-btn" onclick="taiIntelGenerate()">สร้างชุดข้อมูลจำลอง 1,200 ราย</button><button class="intel-btn secondary" onclick="taiIntelImportSession()">Import TAI-TH session cohort</button><button class="intel-btn" onclick="taiIntelRun()">Run integrated analysis</button><button class="intel-btn secondary" onclick="taiIntelExport()">Export synthetic CSV</button></div>
 <div class="intel-grid">
 <div class="intel-card"><small>จำนวนระเบียนจำลอง</small><strong id="tiN">—</strong><small>Unique synthetic records</small></div>
 <div class="intel-card"><small>Current tobacco / vape use</small><strong id="tiTob">—</strong><small>รวมบุหรี่ บุหรี่ไฟฟ้า และใช้คู่</small></div>
@@ -904,10 +904,11 @@ function wbClear(){wbData=null;wbSchemaMap={};wbHarmonized=null;$("wbFile").valu
 </script></body></html>
 <script>
 (function(){
-let taiIntelRows=[];
+let taiIntelRows=[],taiIntelDatasetMode="synthetic";
 const provinces=["Nakhon Ratchasima","Khon Kaen","Ubon Ratchathani","Buriram","Surin","Chaiyaphum"];
 let taiIntelSeed=20261205;function rand(){let t=taiIntelSeed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 function taiIntelGenerate(){
+ taiIntelDatasetMode="synthetic";document.getElementById("tiDataNotice").innerHTML="<b>โหมดสาธิต:</b> ข้อมูลทั้งหมดเป็นข้อมูลจำลองที่สร้างขึ้นในเบราว์เซอร์ ไม่ใช่ข้อมูลนักเรียนหรือข้อมูลสุขภาพจริง ผลวิเคราะห์ใช้สาธิตกระบวนการและไม่ควรนำไปอ้างอิงเป็นค่าประมาณประชากรจริงหรือใช้ตัดสินใจรายบุคคล";
  taiIntelSeed=20261205;
  taiIntelRows=Array.from({length:1200},(_,i)=>{
   const age=13+Math.floor(rand()*7),province=provinces[Math.floor(rand()*provinces.length)];
@@ -920,6 +921,25 @@ function taiIntelGenerate(){
  });
  taiIntelRenderBase();document.getElementById("tiClusters").innerHTML="กด Run integrated analysis เพื่อคำนวณกลุ่มเสี่ยง";
  document.getElementById("tiResearch").innerHTML="กด Run integrated analysis เพื่อคำนวณความสัมพันธ์";
+}
+function taiIntelImportSession(){
+ if(typeof taiCommonRows!=="function"){alert("ไม่พบ Common Data Model ในหน้านี้");return}
+ const d=taiCommonRows();if(!d.records.length){alert("ยังไม่มีเคส submitted/screened ใน TAI-TH session store · บันทึกข้อมูลผ่าน Input Data หรือ Youth Tobacco Care ก่อน");return}
+ const ix=Object.fromEntries(d.headers.map((h,i)=>[h,i]));
+ const val=(r,k)=>r[ix[k]]??"";
+ const yes=v=>/^(1|true|yes|y|มี|เคย|ใช่)$/i.test(String(v).trim())||Number(v)>0;
+ const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return Number.isFinite(n)?n:null};
+ taiIntelRows=d.records.map((r,i)=>{
+  const b=["bullying_victim","bullying_perpetrator","bullying_witness","cyberbullying_victim","cyberbullying_perpetrator","cyberbullying_witness"].some(k=>yes(val(r,k)));
+  const scores=[num(val(r,"depression_score"))===null?null:num(val(r,"depression_score"))/27*10,num(val(val(r,"anxiety_score"))===null?null:num(val(r,"anxiety_score"))/21*10),num(val(r,"stress_score"))===null?null:num(val(r,"stress_score"))/15*10].filter(v=>v!==null);
+  const distress=scores.length?Math.max(...scores):0;
+  const current=yes(val(r,"tobacco_status"))||yes(val(r,"tobacco_days_30d"))||yes(val(r,"vape_days_30d"))||yes(val(r,"urgent_safety_flag"))&&/tobacco|vape/i.test(String(val(r,"tobacco_triage_color")));
+  const trusted=yes(val(r,"trusted_adult")),peer=yes(val(r,"peer_exposure"));
+  return {case_id:"SESSION-"+(i+1),age:val(r,"age_band"),province:"Session cohort",bullying:b?1:0,distress,protective:trusted?7:(peer?3:5),ace:yes(val(r,"ace_count"))?1:0,current_use:current?1:0,product:String(val(r,"tobacco_product")||"unknown"),source:"TAI-TH Common Data Model"};
+ }).filter(r=>r.distress!==null);
+ if(!taiIntelRows.length){alert("ไม่พบระเบียนที่นำมาวิเคราะห์ได้");return}
+ taiIntelDatasetMode="session";document.getElementById("tiDataNotice").innerHTML="<b>TAI-TH session cohort:</b> นำเข้าระเบียน pseudonymous จาก Common Data Model จำนวน "+taiIntelRows.length+" ราย · ข้อมูลอยู่ใน browser session เท่านั้น · ค่าคะแนนถูกปรับสเกลเพื่อ exploratory analysis และต้องตรวจสอบ data dictionary/missingness ก่อนใช้วิจัย";
+ taiIntelRenderBase();taiIntelRun();
 }
 function pct(x,n){return n?((100*x/n).toFixed(1)+"%"):"—"}
 function bar(label,val){return '<div class="intel-bar"><span>'+label+'</span><div class="intel-track"><div class="intel-fill" style="width:'+Math.max(0,Math.min(100,val))+'%"></div></div><b>'+val.toFixed(1)+'%</b></div>'}
@@ -956,9 +976,9 @@ function taiIntelRun(){
 function taiIntelExport(){
  if(!taiIntelRows.length)taiIntelGenerate();
  const cols=Object.keys(taiIntelRows[0]),csv=[cols.join(","),...taiIntelRows.map(r=>cols.map(c=>r[c]).join(","))].join("\n");
- const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download="TAI-TH_synthetic_demo_1200.csv";a.click();URL.revokeObjectURL(url);
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download=taiIntelDatasetMode==="synthetic"?"TAI-TH_synthetic_demo_1200.csv":"TAI-TH_session_cohort_export.csv";a.click();URL.revokeObjectURL(url);
 }
-window.taiIntelGenerate=taiIntelGenerate;window.taiIntelRun=taiIntelRun;window.taiIntelExport=taiIntelExport;
+window.taiIntelGenerate=taiIntelGenerate;window.taiIntelRun=taiIntelRun;window.taiIntelExport=taiIntelExport;window.taiIntelImportSession=taiIntelImportSession;
 taiIntelGenerate();taiIntelRun();
 })();
 </script>
