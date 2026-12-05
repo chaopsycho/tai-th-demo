@@ -389,6 +389,31 @@
  </div>
  <div class="rs-callout" style="margin-top:10px">แนะนำ: กด Load demo dataset ก่อน จากนั้นเลื่อนลงไปที่ Analysis plan เพื่อเลือกสถิติ หรือเปิด AI / ML tools เพื่อทำ PCA, clustering และ supervised learning</div>
 </div>
+
+<div class="rs-card" id="rsNationalTobacco" style="margin:14px 0;border:2px solid #b8d9d2;background:linear-gradient(135deg,#f2fbf8,#ffffff)">
+ <div class="eyebrow">NATIONAL TOBACCO INTELLIGENCE DATASET · v1.0</div>
+ <div class="rs-row" style="justify-content:space-between;align-items:center">
+  <div><h3 style="margin:3px 0;color:#153d3a">NSO + GYTS Thailand · Synthetic 200,000 cases</h3><div class="sub">สร้างข้อมูลจำลองแบบแยก Adult / Youth cohorts พร้อม Codebook และ Source Mapping</div></div>
+  <span class="rs-chip">DETERMINISTIC · SEED 20261205</span>
+ </div>
+ <div class="rs-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0">
+  <div class="rs-card"><small>NSO Adult cohort</small><strong>160,000</strong><small>อายุ 15 ปีขึ้นไป · reference 2024</small></div>
+  <div class="rs-card"><small>GYTS Youth cohort</small><strong>40,000</strong><small>อายุ 13–15 ปี · reference 2022</small></div>
+  <div class="rs-card"><small>Total synthetic records</small><strong>200,000</strong><small>แยกไฟล์ตาม cohort เพื่อป้องกันการปะปน</small></div>
+ </div>
+ <div class="rs-callout rs-warn"><b>ข้อมูลสังเคราะห์เท่านั้น:</b> ไม่ใช่ microdata จริงจาก NSO หรือ GYTS และไม่ใช่ตัวแทนประชากรที่ใช้ประมาณ prevalence จริง ตัวเลขระดับประเทศใช้เป็น calibration anchors เท่านั้น ตัวแปรที่ไม่มีในรายงานต้นทางเป็นสมมติฐานจำลองเพื่อทดสอบ ML workflow</div>
+ <div class="rs-row" style="margin-top:12px">
+  <button class="rs-btn" id="rsGenerateNational" onclick="rsGenerateNationalTobacco()">Generate & download 200,000 cases</button>
+  <button class="rs-btn alt" onclick="rsLoadNationalPreview()">Load 2,000-case preview into Research Analytics</button>
+  <button class="rs-btn alt" onclick="rsDownloadNationalCodebook()">Download Codebook + Source Mapping</button>
+ </div>
+ <div id="rsNationalStatus" class="rs-callout" style="margin-top:10px">พร้อมสร้างข้อมูล Adult 160,000 และ Youth 40,000 แยกเป็น CSV สองไฟล์ พร้อม Codebook</div>
+ <div class="rs-row" style="margin-top:8px">
+  <span class="rs-chip">Adult targets: current smoking 16.5% · e-cigarette 1.5%</span>
+  <span class="rs-chip">Youth targets: current tobacco 12.5% · cigarette 8.1% · e-cigarette 17.6%</span>
+ </div>
+ <div class="sub" style="margin-top:8px">NSO: 2024 Survey on Smoking and Drinking Situation of Population · GYTS: Thailand 2022 public-use survey. Youth cohort follows the school-based sampling population; it does not represent all Thai adolescents.</div>
+</div>
 <div class="rs-callout rs-warn"><b>Research sandbox:</b> เริ่มต้นด้วยข้อมูลจำลองที่ทำซ้ำได้ หรืออัปโหลด CSV ที่ไม่มีข้อมูลระบุตัวบุคคล ผลวิเคราะห์ในเบราว์เซอร์นี้เหมาะสำหรับการสำรวจและสาธิต ไม่ใช่การรับรองผลวิจัยหรือผลทางคลินิก ก่อนตีพิมพ์ต้องตรวจสอบสมมติฐาน วิธีจัดการข้อมูลสูญหาย การออกแบบการศึกษา และยืนยันผลด้วย R/Python/Stata หรือผู้เชี่ยวชาญสถิติ</div>
 <div class="rs-card" id="rsLiveContext" style="margin:14px 0;border:1px solid #cbd8e8;background:#f8fbff">
  <div class="rs-row" style="justify-content:space-between"><div><div class="eyebrow">TAI-TH v2.3 · UNIFIED LIVE CONTEXT</div><h3 style="margin:4px 0">Case context & evidence tracking</h3><div class="rs-callout" style="margin-top:7px">บริบทนี้อ่านจาก Input Data ใน browser session เดียวกัน · ใช้รหัสเคสสมมติเท่านั้น · ไม่ใช่ระบบเวชระเบียนหรือฐานข้อมูลส่วนกลาง</div></div><div class="rs-row"><button class="rs-btn" onclick="rsLoadYouthDemoCase()">Load interactive demo case</button><button class="rs-btn alt" onclick="rsContextRender()">Refresh context</button></div></div>
@@ -1095,6 +1120,140 @@ const rsMethods={
  logistic:"Binary logistic regression แบบ univariable (หนึ่ง predictor + intercept) รายงาน OR, 95% CI และ Wald p-value"
 };
 function rsRandFactory(){let z=20261205;return ()=>{z=(z*1664525+1013904223)>>>0;return z/4294967296}}
+
+/* TAI-TH National Tobacco Synthetic Dataset v1.0
+   Synthetic-only generator; no NSO/GYTS respondent microdata are copied. */
+function rsNatRng(seed){let s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function rsNatLogistic(x){return 1/(1+Math.exp(-x))}
+function rsNatCalibratedProb(scores,target){
+ let lo=-12,hi=12;
+ for(let k=0;k<34;k++){let mid=(lo+hi)/2,avg=0;for(let i=0;i<scores.length;i++)avg+=rsNatLogistic(mid+scores[i]);avg/=scores.length;if(avg<target)lo=mid;else hi=mid}
+ return scores.map(x=>rsNatLogistic((lo+hi)/2+x));
+}
+function rsNatPick(a,r){return a[Math.floor(r()*a.length)]}
+const rsNatHeaders=["record_id","cohort","survey_reference","age_years","sex","region","area_type","grade_level","education_level","occupation_group","income_band","current_any_tobacco","current_cigarette","current_factory_cigarette","current_handrolled_cigarette","current_e_cigarette","current_smokeless_tobacco","former_tobacco","daily_smoking","smoking_days_30d","vaping_days_30d","age_at_initiation","peer_tobacco_exposure","household_tobacco_exposure","secondhand_smoke_home","secondhand_smoke_public","retail_access_or_purchase","anti_tobacco_media_exposure","point_of_sale_advertising","quit_attempt_12m","wants_to_quit","stage_of_change","synthetic_record","calibration_source"];
+const rsNatCodebook=[
+["record_id","Both","Identifier","Synthetic unique ID; not an NSO/GYTS identifier."],
+["cohort","Both","Design variable","NSO_ADULT or GYTS_YOUTH; analyze separately."],
+["survey_reference","Both","Metadata","NSO 2024 or GYTS 2022 reference framework."],
+["age_years","Both","Predictor","Adult 15+; youth 13–15."],
+["sex","Both","Predictor","Synthetic Male/Female category."],
+["region","Adult","Predictor","Synthetic NSO-style region; distribution is approximate."],
+["area_type","Adult","Predictor","Municipal / Non-municipal; synthetic."],
+["grade_level","Youth","Predictor","Grades 7–9; synthetic school-grade mapping."],
+["education_level","Adult","Predictor","Synthetic educational attainment; not an official microdata field."],
+["occupation_group","Adult","Predictor","Synthetic occupation category."],
+["income_band","Adult","Predictor","Synthetic income category; not calibrated to NSO income tables."],
+["current_any_tobacco","Adult","Primary outcome","Current smoking prevalence calibration anchor 16.5% (NSO 2024)."],
+["current_any_tobacco","Youth","Primary outcome","Current tobacco use anchor 12.5% (GYTS 2022 fact sheet; use source definition)."],
+["current_cigarette","Youth","Outcome","Current cigarette smoking anchor 8.1% (GYTS 2022)."],
+["current_factory_cigarette","Adult","Outcome detail","Factory-made cigarette indicator; NSO 2024 anchor 12.6%."],
+["current_handrolled_cigarette","Adult","Outcome detail","Hand-rolled cigarette indicator; NSO 2024 anchor 8.8%; overlap permitted."],
+["current_e_cigarette","Adult","Outcome","Current e-cigarette anchor 1.5% (NSO 2024)."],
+["current_e_cigarette","Youth","Outcome","Current e-cigarette anchor 17.6% (GYTS 2022)."],
+["current_smokeless_tobacco","Youth","Outcome detail","Synthetic smokeless-tobacco indicator; use actual survey item mapping before empirical comparison."],
+["former_tobacco","Both","Outcome detail","Synthetic former-use indicator."],
+["daily_smoking","Both","Outcome detail","Synthetic daily-use indicator."],
+["smoking_days_30d","Both","Outcome detail","Synthetic days smoked in past 30 days."],
+["vaping_days_30d","Both","Outcome detail","Synthetic vaping days in past 30 days."],
+["age_at_initiation","Both","Outcome/detail","Synthetic recalled age of initiation; missing if never used."],
+["peer_tobacco_exposure","Both","Predictor","Synthetic peer exposure; GYTS domain-aligned concept."],
+["household_tobacco_exposure","Both","Predictor","Synthetic family/household exposure."],
+["secondhand_smoke_home","Both","Predictor","Synthetic secondhand smoke exposure at home."],
+["secondhand_smoke_public","Youth","Predictor","Synthetic secondhand smoke exposure in enclosed public places."],
+["retail_access_or_purchase","Youth","Predictor","Synthetic access/purchase indicator; GYTS domain-aligned."],
+["anti_tobacco_media_exposure","Youth","Predictor","Synthetic exposure to anti-tobacco messaging."],
+["point_of_sale_advertising","Youth","Predictor","Synthetic exposure to point-of-sale tobacco promotion."],
+["quit_attempt_12m","Both","Secondary outcome","Synthetic quit attempt in past 12 months."],
+["wants_to_quit","Both","Secondary outcome","Synthetic intention to quit."],
+["stage_of_change","Both","Secondary outcome","Synthetic stage; not a validated assessment."],
+["synthetic_record","Both","Governance","Always 1; mandatory provenance flag."],
+["calibration_source","Both","Governance","NSO_2024_AGGREGATE or GYTS_2022_AGGREGATE; never individual-level source data."]
+];
+function rsNatCsvCell(v){let s=String(v==null?"":v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function rsNatBuildCohort(kind,count,seed){
+ const r=rsNatRng(seed),adult=kind==="NSO_ADULT",scores=new Float32Array(count),scores2=new Float32Array(count),ages=new Uint8Array(count),male=new Uint8Array(count),regions=[],areas=[],grades=[],edu=[],occ=[],income=[],peer=new Uint8Array(count),family=new Uint8Array(count),shome=new Uint8Array(count),spublic=new Uint8Array(count),anti=new Uint8Array(count),ads=new Uint8Array(count),access=new Uint8Array(count);
+ const reg=["Bangkok","Central","Northern","Northeastern","Eastern","Southern","Southern_Border"],regP=[.13,.23,.16,.25,.09,.11,.03];
+ for(let i=0;i<count;i++){
+  const age=adult?(r()<.07?Math.floor(15+r()*10):r()<.52?Math.floor(25+r()*20):r()<.82?Math.floor(45+r()*15):Math.floor(60+r()*26)):13+Math.floor(r()*3);
+  ages[i]=age;male[i]=r()<.48?1:0;
+  let rr=r(),acc=0,rg=reg[0];for(let j=0;j<reg.length;j++){acc+=regP[j];if(rr<=acc){rg=reg[j];break}}regions[i]=rg;
+  areas[i]=adult?(r()<.46?"Municipal":"Non_municipal"):"School_based";
+  grades[i]=adult?"":String(Math.max(7,Math.min(9,age-6)));
+  edu[i]=adult?rsNatPick(["Primary_or_less","Secondary","Vocational_or_Bachelor","Postgraduate"],r):"";
+  occ[i]=adult?rsNatPick(["Agriculture","Private_employee","Government","Self_employed","Unemployed","Retired"],r):"Student";
+  income[i]=adult?rsNatPick(["<10000","10000-19999","20000-39999","40000_plus","Unknown"],r):"";
+  peer[i]=r()<(adult?.19:.31)?1:0;family[i]=r()<(adult?.27:.34)?1:0;
+  shome[i]=r()<(adult?.24:.26)?1:0;spublic[i]=r()<(adult?.28:.324)?1:0;
+  anti[i]=r()<.613?1:0;ads[i]=r()<.313?1:0;access[i]=r()<.18?1:0;
+  scores[i]=(male[i]?0.95:-1.15)+(age<20?-.75:age<25?-.1:age<45?.48:age<60?.42:-.1)+(rg==="Southern"?.2:rg==="Northeastern"?.12:0)+(areas[i]==="Non_municipal"?.1:-.04)+peer[i]*.55+family[i]*.25+(r()-.5)*.8;
+  scores2[i]=(male[i]?.25:-.1)+(age===15?.35:age===14?.12:0)+peer[i]*.9+family[i]*.42+shome[i]*.28+(ads[i]?.18:0)+(r()-.5)*.7;
+ }
+ const target=adult?.165:.125, pAny=rsNatCalibratedProb(scores,target), pEcig=rsNatCalibratedProb(scores2,adult?.015:.176);
+ const pCig=adult?null:rsNatCalibratedProb(scores,.081);
+ const pFactory=adult?rsNatCalibratedProb(scores,.126):null;
+ const pHand=adult?rsNatCalibratedProb(scores,.088):null;
+ const pSmokeLess=adult?null:rsNatCalibratedProb(scores2,.032);
+ let parts=[],buf=[rsNatHeaders.join(",")],preview=[],currentN=0,ecigN=0,cigN=0;
+ const flush=()=>{if(buf.length>1){parts.push(buf.join("\n")+"\n");buf=[ ];}};
+ for(let i=0;i<count;i++){
+  const any=r()<pAny[i],ecig=r()<pEcig[i];
+  let cig=false,factory=false,hand=false,smokeless=false;
+  if(adult){factory=r()<pFactory[i];hand=r()<pHand[i];cig=factory||hand;}
+  else {cig=r()<pCig[i]&&any;smokeless=r()<pSmokeLess[i]&&any;}
+  const former=!any&&r()<(adult?.07:.045),daily=any&&r()<(adult?.83:.43);
+  const smokeDays=any?(daily?30:1+Math.floor(r()*20)):0,vapeDays=ecig?(1+Math.floor(r()*30)):0;
+  const initiated=any||former,initAge=initiated?Math.max(7,Math.min(60,Math.round((adult?19:12)+(r()-.5)*(adult?10:3)))):"";
+  const quit=any&&r()<(adult?.28:.769),wants=any&&r()<(adult?.42:.59);
+  const stage=any?(wants?"Contemplation":quit?"Preparation":"Precontemplation"):former?"Action_or_maintenance":"Not_applicable";
+  const row=["TH_SYN_"+(adult?"A":"Y")+"_"+String(i+1).padStart(6,"0"),kind,adult?"NSO_2024":"GYTS_2022",ages[i],male[i]?"Male":"Female",regions[i],areas[i],grades[i],edu[i],occ[i],income[i],any?1:0,cig?1:0,factory?1:0,hand?1:0,ecig?1:0,smokeless?1:0,former?1:0,daily?1:0,smokeDays,vapeDays,initAge,peer[i],family[i],shome[i],spublic[i],access[i],anti[i],ads[i],quit?1:0,wants?1:0,stage,1,adult?"NSO_2024_AGGREGATE":"GYTS_2022_AGGREGATE"];
+  const line=row.map(rsNatCsvCell).join(",");buf.push(line);
+  if(i<1000)preview.push(Object.fromEntries(rsNatHeaders.map((h,j)=>[h,row[j]])));
+  if(any)currentN++;if(ecig)ecigN++;if(cig)cigN++;
+  if(buf.length>=2501){flush()}
+ }
+ flush();
+ return {blob:new Blob(parts,{type:"text/csv;charset=utf-8"}),preview,counts:{n:count,current:currentN,ecig:ecigN,cig:cigN}};
+}
+function rsNatDownload(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function rsGenerateNationalTobacco(){
+ const b=document.getElementById("rsGenerateNational"),s=document.getElementById("rsNationalStatus");if(b.disabled)return;
+ b.disabled=true;b.textContent="Generating…";s.textContent="กำลังสร้าง NSO Adult 160,000 records ด้วย seed 20261205";
+ try{
+  await new Promise(ok=>setTimeout(ok,30));
+  const adult=rsNatBuildCohort("NSO_ADULT",160000,20261205);
+  s.textContent="สร้าง Adult cohort แล้ว · กำลังสร้าง GYTS Youth 40,000 records";
+  await new Promise(ok=>setTimeout(ok,30));
+  const youth=rsNatBuildCohort("GYTS_YOUTH",40000,20261206);
+  rsNatDownload(adult.blob,"TAI_TH_NSO_Adult_Synthetic_160000.csv");
+  await new Promise(ok=>setTimeout(ok,250));
+  rsNatDownload(youth.blob,"TAI_TH_GYTS_Youth_Synthetic_40000.csv");
+  const summary={adult:adult.counts,youth:youth.counts,seed:20261205,generated_at:new Date().toISOString(),synthetic_only:true};
+  rsNatDownload(new Blob([JSON.stringify(summary,null,2)],{type:"application/json"}),"TAI_TH_National_Tobacco_Dataset_QA.json");
+  s.innerHTML="<b>สร้างข้อมูลเสร็จแล้ว:</b> Adult "+adult.counts.n.toLocaleString()+" cases (current tobacco "+(100*adult.counts.current/adult.counts.n).toFixed(2)+"%, e-cig "+(100*adult.counts.ecig/adult.counts.n).toFixed(2)+"%) · Youth "+youth.counts.n.toLocaleString()+" cases (current tobacco "+(100*youth.counts.current/youth.counts.n).toFixed(2)+"%, cigarette "+(100*youth.counts.cig/youth.counts.n).toFixed(2)+"%, e-cig "+(100*youth.counts.ecig/youth.counts.n).toFixed(2)+"%). ดาวน์โหลด CSV 2 ไฟล์และ QA JSON แล้ว";
+  window.rsNationalPreview={headers:rsNatHeaders,adult:adult.preview,youth:youth.preview};
+ }catch(e){s.textContent="เกิดข้อผิดพลาด: "+e.message;console.error(e)}finally{b.disabled=false;b.textContent="Generate & download 200,000 cases"}
+}
+function rsLoadNationalPreview(){
+ if(!window.rsNationalPreview){const a=rsNatBuildCohort("NSO_ADULT",1000,20261205),y=rsNatBuildCohort("GYTS_YOUTH",1000,20261206);window.rsNationalPreview={headers:rsNatHeaders,adult:a.preview,youth:y.preview}}
+ const rows=window.rsNationalPreview.adult.concat(window.rsNationalPreview.youth);
+ rsSetData(rsNatHeaders,rows,"TAI_TH_NSO_GYTS_synthetic_preview_n2000.csv");
+ const notice=document.getElementById("rsNationalStatus");notice.textContent="โหลด preview 2,000 cases แล้ว (Adult 1,000 + Youth 1,000) เพื่อทดสอบ Research Analytics; ไฟล์เต็ม 200,000 cases ต้องสร้างและดาวน์โหลดแยกต่างหาก";
+}
+function rsDownloadNationalCodebook(){
+ const lines=[["variable","cohort","role","definition_and_source_note"],...rsNatCodebook].map(r=>r.map(rsNatCsvCell).join(",")).join("\n");
+ const readme="TAI-TH National Tobacco Synthetic Dataset v1.0\n"+
+ "Adult: 160,000 synthetic cases calibrated to NSO 2024 aggregate anchors. Youth: 40,000 synthetic cases calibrated to GYTS Thailand 2022 fact-sheet anchors.\n"+
+ "NOT official NSO or GYTS microdata. No individual-level survey records are included.\n"+
+ "Adult reference: current smoking 16.5%; factory cigarette 12.6%; hand-rolled 8.8%; e-cigarette 1.5%.\n"+
+ "Youth reference (ages 13-15 school-based): current tobacco 12.5%; current cigarette 8.1%; current e-cigarette 17.6%. Definitions must be matched to source questionnaire before empirical comparison.\n"+
+ "GYTS 2022 sample design: two-stage school/class sample; preserve original survey weights for analyses of the actual public-use dataset. Synthetic data do not inherit the official weights.\n"+
+ "Use for software development, feature engineering, exploratory ML workflow tests only. Not for prevalence estimation, clinical decisions, policy impact estimates, or external validation.\n"+
+ "Seed 20261205; youth seed 20261206. Separate cohort models; do not pool adult and youth as one population.\n"+
+ "Sources: NSO 2024 Survey on Smoking and Drinking Situation of Population; WHO/NCD Microdata GYTS Thailand 2022; WHO GYTS Thailand 2022 Fact Sheet.";
+ rsNatDownload(new Blob([lines],{type:"text/csv;charset=utf-8"}),"TAI_TH_National_Tobacco_Codebook_SourceMapping.csv");
+ rsNatDownload(new Blob([readme],{type:"text/plain;charset=utf-8"}),"TAI_TH_National_Tobacco_README.txt");
+}
 function rsLoadDemo(){
  const rand=rsRandFactory(),rows=[];
  for(let i=0;i<600;i++){
