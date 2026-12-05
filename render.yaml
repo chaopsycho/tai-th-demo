@@ -26,6 +26,10 @@ services:
         sync: false
       - key: SMARTCARE_DEVICE_TOKEN
         sync: false
+      - key: SMARTCARE_FLESPI_TOKEN
+        sync: false
+      - key: SMARTCARE_DEVICE_MAP_JSON
+        sync: false
       - key: SMARTCARE_RESPONDERS_JSON
         sync: false
       - key: LINE_CHANNEL_ACCESS_TOKEN
