@@ -213,6 +213,7 @@ function sendInputToComorbidity(){
  const numeric=[["auditc",12],["ace",13],["st5",15],["gad7",21],["9q",27],["phq9",27],["8q",100],["cigday",200],["vapeday",500],["usedays",30]];
  for(const [id,max] of numeric){const el=$("in_"+id);if(el){const n=Number(el.value);if(!Number.isFinite(n)||n<0||n>max){$("inputStatus").textContent="ตรวจสอบข้อมูล: "+id+" ต้องอยู่ระหว่าง 0 ถึง "+max;el.focus();return}}}
  const q9=Number($("in_9q").value||0),phq=Number($("in_phq9").value||0);
+ coSelfHarmFlag=Number($("item_9q_8")?.value||0)>0||Number($("item_phq9_8")?.value||0)>0;
  if(!Array.from({length:5},(_,i)=>$("item_st5_"+i).value).every(v=>v!=="")||!Array.from({length:7},(_,i)=>$("item_gad7_"+i).value).every(v=>v!=="")||!Array.from({length:8},(_,i)=>$("item_8q_"+i).value).every(v=>v!=="")){$("inputStatus").textContent="กรุณาตอบ ST-5, GAD-7 และ 8Q ให้ครบทุกข้อก่อนส่งผล";return}
  if(!Array.from({length:9},(_,i)=>$("item_9q_"+i).value).every(v=>v!=="")&&!Array.from({length:9},(_,i)=>$("item_phq9_"+i).value).every(v=>v!=="")){$("inputStatus").textContent="กรุณาทำ 9Q หรือ PHQ-9 ให้ครบอย่างน้อยหนึ่งเครื่องมือ";return}
  if(!Array.from({length:3},(_,i)=>$("item_audit_"+i).value).every(v=>v!=="")||!Array.from({length:13},(_,i)=>$("item_ace_"+i).value).every(v=>v!=="")){$("inputStatus").textContent="กรุณาตอบ AUDIT-C และ ACE-IQ ให้ครบ หรือเลือกสถานะไม่ประสงค์ตอบในทุกข้อก่อนส่ง";return}
@@ -222,6 +223,7 @@ function sendInputToComorbidity(){
  runComorbidity();
  $("inputStatus").textContent="ส่งข้อมูลสำเร็จ · ผลการจำแนกแสดงในหน้า Comorbidity & 8-Color แล้ว";
 }
+let coSelfHarmFlag=false;
 function runComorbidity(){
  const v=id=>Number($("co_"+id).value||0),safe=(id,max)=>{let x=v(id);return Number.isFinite(x)&&x>=0&&x<=max?x:0};
  const dx=["dm","ht","lipid","cvd","stroke"].map(k=>safe(k,4));
@@ -229,6 +231,7 @@ function runComorbidity(){
  const audit=safe("auditc",12),sex=$("co_sex").value,alcohol=(sex==="male"&&audit>=4)||(sex==="female"&&audit>=3)||(sex==="unknown"&&audit>=4);
  const ace=safe("ace",13),st5=safe("st5",15),gad=safe("gad7",21),q9=safe("9q",27),phq=safe("phq9",27),q8=safe("8q",100),ptsd=$("co_ptsd").value,evali=safe("evali",2),vape=safe("vape",1),tobacco=safe("tobacco",4),weight=safe("weight",2);
  let level=0,reasons=[];const raise=(n,s)=>{level=Math.max(level,n);reasons.push(s)};
+ if(coSelfHarmFlag)raise(5,"ข้อคำถามเรื่องความคิดทำร้ายตนเองใน 9Q/PHQ-9 เป็นบวก: ต้องประเมินความปลอดภัยโดยบุคลากรทันที");
  if(alcohol)raise(2,"AUDIT-C ถึงจุดคัดกรองบวก: ประเมินต่อด้วย AUDIT/brief intervention");
  if(ace>0)reasons.push("พบ ACE exposure: ใช้ trauma-informed care ไม่ตีตรา");
  if(st5>=5)raise(st5>=10?4:st5>=8?3:2,"ST-5: ความเครียดระดับที่ควรช่วยเหลือ");
