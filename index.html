@@ -420,7 +420,7 @@ function sendInputToComorbidity(){
  runComorbidity();
  youthProfileRender();
  const nav=document.querySelector('.nav button[data-page="youthprofile"]');if(nav)nav.click();
- $("inputStatus").textContent="สร้าง Youth Psychosocial Risk Profile แล้ว · ตรวจสอบมิติและเส้นทางช่วยเหลือในหน้า Youth Psychosocial Profile";
+ const submittedState=syncYouthLiveState();taiCommonUpsert(submittedState.caseCode,{record_status:"submitted"},"input_data");$("inputStatus").textContent="สร้าง Youth Psychosocial Risk Profile แล้ว · ตรวจสอบมิติและเส้นทางช่วยเหลือในหน้า Youth Psychosocial Profile";
 }
 let coSelfHarmFlag=false;
 let coBullyingSummary=null;
@@ -599,17 +599,17 @@ function syncYouthLiveState(){
  ];
  const state={caseCode:($("in_casecode")?.value||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24),updatedAt:new Date().toISOString(),domains,safetySignals:signals,behavior:b,summary:{st5,gad,dep,ace,tob,days}};
  window.TAI_TH_STATE=state;
- const ageRaw=$("in_age")?.value||"",ageMatch=ageRaw.match(/\d+/);
+ const ageRaw=$("in_age")?.value||"";
  taiCommonUpsert(state.caseCode,{
  age_band:ageRaw||undefined,sex:$("in_sex")?.value||undefined,
  bullying_victim:$("in_bully_victim")?.value,bullying_perpetrator:$("in_bully_perp")?.value,bullying_witness:$("in_bully_witness")?.value,
  cyberbullying_victim:$("in_cyber_victim")?.value,cyberbullying_perpetrator:$("in_cyber_perp")?.value,cyberbullying_witness:$("in_cyber_witness")?.value,
  bullying_impact:$("in_bully_impact")?.value,bullying_safety:$("in_bully_safety")?.value,bullying_severe:$("in_bully_severe")?.value,
  ace_count:$("in_ace")?.value,depression_score:$("in_9q")?.value,anxiety_score:$("in_gad7")?.value,stress_score:$("in_st5")?.value,
- self_harm_item9_positive:coSelfHarmFlag?1:0,tobacco_status:({0:"never",1:"ever",2:"current",3:"current",4:"current"})[Number($("in_tobacco")?.value)],tobacco_product:({0:"none",1:"none",2:"cigarette",3:"vape",4:"dual"})[Number($("in_tobacco")?.value)],tobacco_days_30d:$("in_usedays")?.value,
- cigarettes_per_day:$("in_cigday")?.value,vape_quantity_per_day:$("in_vapeday")?.value,stage_of_change:$("in_stage")?.value,
+ self_harm_item9_positive:coSelfHarmFlag?1:0,tobacco_status:({0:"never",1:"ever",2:"current",3:"current",4:"current"})[Number($("in_tobacco")?.value)],tobacco_product:({0:"none",1:"none",2:"cigarette",3:"vape",4:"dual"})[Number($("in_tobacco")?.value)],tobacco_days_30d:([2,4].includes(Number($("in_tobacco")?.value))?$("in_usedays")?.value:undefined),
+ vape_days_30d:([3,4].includes(Number($("in_tobacco")?.value))?$("in_usedays")?.value:undefined),cigarettes_per_day:$("in_cigday")?.value,vape_quantity_per_day:$("in_vapeday")?.value,stage_of_change:$("in_stage")?.value,
  substance_type:b.substance,substance_frequency:b.substanceFreq,sexual_risk:b.sexual,weapon_carrying:b.weapon,
- fighting_frequency:b.fight,fight_safety:b.fightSafety,trusted_adult:b.trustedAdult,peer_exposure:$("in_peer")?.value,craving_level:$("in_craving")?.value,complex_needs:$("in_complex")?.value,urgent_safety_flag:$("in_urgent")?.value,record_status:"draft"
+ fighting_frequency:b.fight,fight_safety:b.fightSafety,trusted_adult:b.trustedAdult
  },"input_data");
  window.dispatchEvent(new CustomEvent("tai-th:state-updated",{detail:state}));
  const bar=$("taiLiveBar");if(bar)bar.innerHTML='<span><i class="live-dot"></i><strong>YOUTH LIVE CONTEXT</strong> · '+(state.caseCode||"ยังไม่ระบุรหัสเคส")+' · '+domains.filter(x=>x.present).length+'/8 มิติ</span><span>'+signals.length+' safety signal(s) · Updated '+new Date(state.updatedAt).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+'</span>';
@@ -812,6 +812,8 @@ const wbCommonFields=[
 {key:"bullying_perpetrator",label:"Bullying perpetration",domain:"Bullying",required:false,aliases:["bullying_perpetrator","bully_perp","เป็นผู้กลั่นแกล้ง"]},
 {key:"bullying_witness",label:"Bullying witness",domain:"Bullying",required:false,aliases:["bullying_witness","bully_witness","เห็นเหตุการณ์กลั่นแกล้ง"]},
 {key:"cyberbullying_victim",label:"Cyberbullying victimization",domain:"Bullying",required:false,aliases:["cyberbullying_victim","cyber_victim","ถูกกลั่นแกล้งออนไลน์"]},
+{key:"cyberbullying_perpetrator",label:"Cyberbullying perpetration",domain:"Bullying",required:false,aliases:["cyberbullying_perpetrator","cyber_perp","เป็นผู้กลั่นแกล้งออนไลน์"]},
+{key:"cyberbullying_witness",label:"Cyberbullying witness",domain:"Bullying",required:false,aliases:["cyberbullying_witness","cyber_witness","เห็นการกลั่นแกล้งออนไลน์"]},
 {key:"ace_count",label:"ACE count / score",domain:"Adversity",required:false,aliases:["ace_count","ace_score","ace_iq","ace","ประสบการณ์เลวร้าย"]},
 {key:"depression_score",label:"Depression score (Thai 9Q)",domain:"Mental health",required:false,aliases:["thai9q","phq9","phq_9","depression_score","9q","คะแนนซึมเศร้า"]},
 {key:"anxiety_score",label:"Anxiety score (GAD-7)",domain:"Mental health",required:false,aliases:["gad7","gad_7","anxiety_score","คะแนนวิตกกังวล"]},
