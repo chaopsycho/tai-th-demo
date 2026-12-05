@@ -83,8 +83,8 @@ const server = http.createServer(async (req, res) => {
   if (origin && origin === ALLOWED_ORIGIN) {
     res.setHeader("access-control-allow-origin", origin);
     res.setHeader("vary", "Origin");
-    res.setHeader("access-control-allow-headers", "content-type");
-    res.setHeader("access-control-allow-methods", "POST, OPTIONS");
+    res.setHeader("access-control-allow-headers", "content-type, authorization");
+    res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
   }
   if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
   if (req.method === "GET" && req.url === "/health") return json(res, 200, { ok:true, service:"tai-th-ai-mi", model:MODEL, realtimeModel:process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2.1", realtimeConfigured:Boolean(API_KEY), aiConfigured:Boolean(API_KEY) });
