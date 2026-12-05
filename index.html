@@ -459,9 +459,10 @@ function youthProfileRender(){
  const ace=n("ace"),dep=n("9q"),anx=n("gad7"),stress=n("st5"),tob=n("tobacco"),days=n("usedays"),q8=n("8q");
  const tobaccoLabels=["ไม่เคยใช้","เคยทดลอง/เลิกแล้ว","ใช้บุหรี่มวน","ใช้บุหรี่ไฟฟ้า","ใช้ทั้งสองชนิด"];
  const safety=coBullyingSummary?.safety||0,severe=coBullyingSummary?.severe||0;
+ const impactText=coBullyingSummary?.impactLabel||"ยังไม่ระบุ",supportText=coBullyingSummary?.supportLabel||"ยังไม่ระบุ";
  const danger=coSelfHarmFlag||q8>0||safety===2||severe===2;
  const domains=[
- {title:"Bullying & Cyberbullying",value:exposed?"มีการรายงานเหตุการณ์":(roles.some(v=>v===9)?"ยังไม่ประสงค์ตอบ/ข้อมูลไม่ครบ":"ไม่พบรายงานในข้อมูลที่กรอก"),detail:roleText.length?roleText.join(" · "):"แยกบทบาทผู้ถูกกระทำ ผู้กระทำ และผู้เห็นเหตุการณ์; ประเมินความปลอดภัยและผลกระทบ",status:danger&&(safety===2||severe===2)?"เร่งประเมินความปลอดภัย":exposed?"พูดคุยและประเมินต่อ":"ติดตามตามบริบท",kind:danger&&(safety===2||severe===2)?"urgent":exposed?"review":"ok"},
+ {title:"Bullying & Cyberbullying",value:exposed?"มีการรายงานเหตุการณ์":(roles.some(v=>v===9)?"ยังไม่ประสงค์ตอบ/ข้อมูลไม่ครบ":"ไม่พบรายงานในข้อมูลที่กรอก"),detail:(roleText.length?roleText.join(" · ")+" · ":"")+"ผลกระทบ: "+impactText+" · ความช่วยเหลือที่ต้องการ: "+supportText,status:danger&&(safety===2||severe===2)?"เร่งประเมินความปลอดภัย":(safety===1||severe===1)?"ต้องซักถามเพิ่มเติม":exposed?"พูดคุยและประเมินต่อ":"ติดตามตามบริบท",kind:danger&&(safety===2||severe===2)?"urgent":(safety===1||severe===1)||exposed?"review":"ok"},
  {title:"ACE · Childhood experiences",value:ace+" / 13 domains",detail:"บันทึกจำนวนประสบการณ์ที่รายงาน โดยไม่เปิดเผยรายละเอียดอ่อนไหวในหน้าสรุป",status:ace>0?"ใช้ trauma-informed care":"ไม่มี exposure ที่รายงาน",kind:ace>0?"review":"ok"},
  {title:"Depression · Thai 9Q",value:dep+" / 27",detail:"คะแนนคัดกรองซึมเศร้า; ตรวจข้อ 9 และประเมินโดยบุคลากรเมื่อมีสัญญาณ",status:coSelfHarmFlag?"พบสัญญาณด้านความปลอดภัย":dep>=7?"ควรประเมินต่อ":"ทบทวนตามวัยและบริบท",kind:coSelfHarmFlag?"urgent":dep>=7?"review":"ok"},
  {title:"Anxiety · GAD-7",value:anx+" / 21",detail:"คะแนนอาการวิตกกังวลในช่วงเวลาตามเครื่องมือ",status:anx>=5?"พูดคุย/ประเมินต่อ":"ทบทวนตามบริบท",kind:anx>=5?"review":"ok"},
@@ -472,6 +473,7 @@ function youthProfileRender(){
  $("ypSafety").innerHTML=danger?'<div class="yp-alert"><b>ต้องให้บุคลากรประเมินความปลอดภัยโดยเร็ว</b><br>'+(coSelfHarmFlag?"ข้อ 9 ของ Thai 9Q มีคำตอบเชิงบวก · ":"")+(q8>0?"คะแนน 8Q มากกว่า 0 · ":"")+(safety===2?"รายงานว่ามีอันตราย/ภัยคุกคามในปัจจุบัน · ":"")+(severe===2?"มีเหตุรุนแรง เช่น ข่มขู่ แบล็กเมล สะกดรอย หรือเผยแพร่ภาพส่วนตัว · ":"")+'ให้ดำเนินตามแนวทางคุ้มครองเด็กและประเมินโดยคนจริงทันที ไม่รอผล AI หรือคะแนนสี หากมีอันตรายเฉียบพลันให้ติดต่อบริการฉุกเฉิน</div>':'<div class="yp-muted">ไม่พบสัญญาณเร่งด่วนจากข้อมูลที่กรอกในรอบนี้ · การไม่พบข้อมูลไม่เท่ากับยืนยันว่าไม่มีความเสี่ยง ควรเปิดโอกาสให้เด็กพูดคุยและขอความช่วยเหลือได้เสมอ</div>';
  const care=[];
  if(exposed)care.push("Bullying/Cyberbullying: รับฟังแยกเป็นรายบุคคล ประเมินความปลอดภัย ผลกระทบ และจัดแผนหยุดเหตุ/ป้องกันการตอบโต้ร่วมกับโรงเรียน");
+ if(!danger&&(safety===1||severe===1))care.push("Bullying/Cyberbullying: มีข้อสงสัยด้านความปลอดภัยหรือเหตุรุนแรง ให้ซักถามเพิ่มเติมเป็นส่วนตัวและประสานผู้รับผิดชอบตามความเหมาะสม");
  if(ace>0)care.push("ACE: ใช้ trauma-informed care ไม่ซักรายละเอียดซ้ำโดยไม่จำเป็น และให้เด็กควบคุมจังหวะการเปิดเผย");
  if(dep>=7||anx>=5||stress>=5||coSelfHarmFlag)care.push("สุขภาพจิต: นัดประเมินโดยนักจิตวิทยา/บุคลากรสุขภาพจิต ใช้เครื่องมือฉบับที่เหมาะกับวัย และวางแผนติดตาม");
  if(tob>=2||days>0)care.push("Tobacco/Vape: ประเมินแรงจูงใจและ Stage of Change ใช้ motivational interviewing และเชื่อมบริการเลิกบุหรี่ที่เหมาะกับวัย");
