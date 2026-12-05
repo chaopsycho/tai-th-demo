@@ -90,6 +90,8 @@ function authorized(req, token) {
   if (!token || !got) return false; const a=Buffer.from(got),b=Buffer.from(token); return a.length===b.length && crypto.timingSafeEqual(a,b);
 }
 function validCoord(n) { return Number.isFinite(n) && n >= -180 && n <= 180; }
+function validLat(n) { return Number.isFinite(n) && n >= -90 && n <= 90; }
+function validLon(n) { return Number.isFinite(n) && n >= -180 && n <= 180; }
 function locationTimestamp(value,fallback) { if(value==null)return fallback; const n=Number(value); const d=Number.isFinite(n)&&String(value).trim()!==""?new Date(n<1e12?n*1000:n):new Date(value); return Number.isNaN(d.getTime())?fallback:d.toISOString(); }
 function distanceKm(a,b) {
   const rad=x=>x*Math.PI/180, dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon);
@@ -173,7 +175,7 @@ export async function handleSmartCare(req,res) {
         const lat=Number(value("position.latitude","lat")),lon=Number(value("position.longitude","lon"));
         const locationAt=locationTimestamp(value("timestamp","server.timestamp","position.timestamp"),new Date().toISOString());
         const accuracyRaw=Number(value("position.accuracy","position.accuracy.horizontal","accuracy"));
-        const event={id:crypto.randomUUID(),patientCode:String(mapping.patientCode).toUpperCase(),deviceId:ident,type,level:levels[type],zone:String(mapping.zone||"").slice(0,80),lat:validCoord(lat)&&validCoord(lon)?lat:null,lon:validCoord(lat)&&validCoord(lon)?lon:null,locationAt:validCoord(lat)&&validCoord(lon)?locationAt:null,accuracyM:Number.isFinite(accuracyRaw)&&accuracyRaw>=0?accuracyRaw:null,telemetry,source:"flespi-wonlex",createdAt:new Date().toISOString(),status:"pending",assignee:null};
+        const event={id:crypto.randomUUID(),patientCode:String(mapping.patientCode).toUpperCase(),deviceId:ident,type,level:levels[type],zone:String(mapping.zone||"").slice(0,80),lat:validLat(lat)&&validLon(lon)?lat:null,lon:validCoord(lat)&&validCoord(lon)?lon:null,locationAt:validCoord(lat)&&validCoord(lon)?locationAt:null,accuracyM:Number.isFinite(accuracyRaw)&&accuracyRaw>=0?accuracyRaw:null,telemetry,source:"flespi-wonlex",createdAt:new Date().toISOString(),status:"pending",assignee:null};
         const responder=nearestResponder(event);
         if(responder){event.assignee=responder.id;event.status="assigned";}
         await saveEvent(event);
