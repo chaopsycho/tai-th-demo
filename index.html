@@ -391,8 +391,11 @@ function runComorbidity(){
  let level=0,reasons=[];const raise=(n,s)=>{level=Math.max(level,n);reasons.push(s)};
  if(coSelfHarmFlag)raise(5,"ข้อคำถามเรื่องความคิดทำร้ายตนเองใน 9Q/PHQ-9 เป็นบวก: ต้องประเมินความปลอดภัยโดยบุคลากรทันที");
  if(coBullyingSummary&&coBullyingSummary.exposed){
-   reasons.push("พบประสบการณ์ bullying/cyberbullying หรือเกี่ยวข้องในบทบาทผู้ถูกกระทำ ผู้กระทำ หรือผู้เห็นเหตุการณ์: ประเมินเป็นรายกรณีและใช้แนวทางไม่ตีตรา");
-   if(coBullyingSummary.impact>0)reasons.push("มีผลกระทบจาก bullying/cyberbullying ที่รายงาน: "+coBullyingSummary.impactLabel);
+   const roleNames=["ถูกกลั่นแกล้งแบบพบหน้า","เป็นผู้กระทำการกลั่นแกล้งแบบพบหน้า","พบเห็นการกลั่นแกล้งแบบพบหน้า","ถูกกลั่นแกล้งออนไลน์","เป็นผู้กระทำการกลั่นแกล้งออนไลน์","พบเห็นการกลั่นแกล้งออนไลน์"];
+   const frequencyLabels={1:"1 ครั้ง",2:"2–3 ครั้ง",3:"ประมาณสัปดาห์ละครั้ง",4:"หลายครั้งต่อสัปดาห์/เกือบทุกวัน"};
+   const roleSummary=coBullyingSummary.roles.map((v,i)=>v>0&&v<9?roleNames[i]+" ("+frequencyLabels[v]+")":null).filter(Boolean);
+   reasons.push("บทบาทและความถี่ที่รายงาน: "+roleSummary.join(" · "));
+   if(coBullyingSummary.impact>0&&coBullyingSummary.impact<9)reasons.push("มีผลกระทบจาก bullying/cyberbullying ที่รายงาน: "+coBullyingSummary.impactLabel);
    if(coBullyingSummary.safety===2||coBullyingSummary.severe===2)reasons.push("สัญญาณคุ้มครองเร่งด่วนจาก bullying/cyberbullying: ต้องประเมินความปลอดภัยและประสานผู้รับผิดชอบทันที");
    else if(coBullyingSummary.safety===1||coBullyingSummary.severe===1)reasons.push("มีข้อสงสัยด้านความปลอดภัยจาก bullying/cyberbullying: ต้องซักถามเพิ่มเติมอย่างเป็นส่วนตัว");
  }
