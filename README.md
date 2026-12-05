@@ -2,7 +2,7 @@
 
 **Tobacco AI Intelligence Platform — public prototype**
 
-This repository contains a static dashboard and an optional Node.js API for the AI-MI counseling prototype.
+This repository contains a static dashboard and an optional Node.js API for the AI-MI counseling prototype, with youth tobacco care coordination and area-level spatial 8-color analytics.
 
 ## Demo modules
 1. Executive Overview
@@ -79,3 +79,20 @@ The AI Counseling Center now includes a real speech-to-speech voice path using O
 **Privacy:** TAI-TH does not persist voice audio or transcript to its server or browser storage; transcript captions exist only in page memory. Audio is transmitted to OpenAI for processing, so review applicable provider data controls, institutional ethics approval, and consent before real participant use. The Evaluation Workspace remains a separate localStorage demo and must not contain real participant/clinical data.
 
 The voice agent is a research prototype, not a clinical service. Safety prompts and phrase screening are not validated clinical assessments; human escalation, authentication, monitoring, and privacy/security review are required before field deployment.
+
+
+## Youth Tobacco Care Pathway
+- Uses pseudonymous case codes only in the prototype. Do not enter names, student IDs, telephone numbers, school names, exact addresses, or other identifying details.
+- The 8-color youth triage is an operational proposal, not an official validated clinical instrument or an approved official PBRI/SoBCh threshold. Current use frequency, dual use, craving, complexity, and urgent safety flags determine service intensity. Clinical, youth-protection, consent, and safeguarding experts must review and validate it before field use.
+- Referral records and follow-up entries are held only in browser memory for the current session and can be exported as CSV. They are not transmitted to a real professional or persisted to a secure clinical database.
+- The AI-MI handoff opens the existing counseling page. AI is not a substitute for a trained counselor, clinician, or emergency response.
+- The prototype includes outcome fields for new initiation among baseline never-users, 7/30-day self-reported abstinence, use days in the last 30 days, service uptake, and follow-up retention at 1, 3, 6, and 12 months.
+- Real expert access requires a verified service directory, named accountable service operators, authenticated referral endpoint, role-based access, encrypted storage, consent/assent workflows, audit trail, response-time SLA, and a tested escalation pathway. Do not treat the local demo queue as a live referral service.
+
+## Spatial 8-Color Situation Map
+- Import only aggregated area-level CSV data with one row per area and period. Required columns: `period, province, district, lat, lon, screened, current_users, cigarette_users, vape_users, dual_users, referred, referral_completed`.
+- `lat` and `lon` must be area centroid coordinates. Never import individual/patient coordinates or small-cell data that could identify a young person.
+- Map uses OpenStreetMap tiles and Leaflet; network access to the tile/CDN hosts is required. The current map displays centroid markers, not administrative polygons.
+- Area criteria are configurable and provisional: White 0%; Light Green >0–<1%; Dark Green 1–<3%; Yellow 3–<5%; Orange 5–<Red threshold; Red at/above Red threshold; Black at/above Red threshold with the configured relative increase versus the prior period; Grey for inadequate denominator, invalid coordinates, or incomplete data. These are initial operational thresholds, not official SoBCh criteria; agree local baselines and minimum denominators before interpretation.
+- The area map supports planning against the SoBCh/primary-care response cycle: identify priority areas, plan age-appropriate prevention and cessation services, assign accountable teams, monitor referral completion, and evaluate changes over time. Confirm the official institutional model terminology and service indicators with the responsible SoBCh team before external publication.
+- Spatial calculations run in the browser. The app does not currently store or synchronize area datasets on the backend.
