@@ -1181,7 +1181,7 @@ function rsNatBuildCohort(kind,count,seed){
  const r=rsNatRng(seed),adult=kind==="NSO_ADULT",scores=new Float32Array(count),scores2=new Float32Array(count),ages=new Uint8Array(count),male=new Uint8Array(count),regions=[],areas=[],grades=[],edu=[],occ=[],income=[],peer=new Uint8Array(count),family=new Uint8Array(count),shome=new Uint8Array(count),spublic=new Uint8Array(count),anti=new Uint8Array(count),ads=new Uint8Array(count),access=new Uint8Array(count);
  const reg=["Bangkok","Central","Northern","Northeastern","Eastern","Southern","Southern_Border"],regP=[.13,.23,.16,.25,.09,.11,.03];
  for(let i=0;i<count;i++){
-  const age=adult?(r()<.07?Math.floor(15+r()*10):r()<.52?Math.floor(25+r()*20):r()<.82?Math.floor(45+r()*15):Math.floor(60+r()*26)):13+Math.floor(r()*3);
+  let age;if(adult){const ag=r();age=ag<.071?Math.floor(15+r()*5):ag<.154?Math.floor(20+r()*5):ag<.490?Math.floor(25+r()*20):ag<.759?Math.floor(45+r()*15):Math.floor(60+r()*26)}else{age=13+Math.floor(r()*3)}
   ages[i]=age;male[i]=r()<.48?1:0;
   let rr=r(),acc=0,rg=reg[0];for(let j=0;j<reg.length;j++){acc+=regP[j];if(rr<=acc){rg=reg[j];break}}regions[i]=rg;
   areas[i]=adult?(r()<.46?"Municipal":"Non_municipal"):"School_based";
