@@ -9,5 +9,8 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node --watch server.mjs"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
   }
 }
