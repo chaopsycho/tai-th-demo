@@ -374,6 +374,22 @@
 </style>
 <div class="heading"><div><div class="eyebrow">END-TO-END RESEARCH WORKFLOW</div><h1>Research Analytics Studio</h1><div class="sub">นำเข้าข้อมูล · ตั้งคำถามวิจัย · เลือกวิธีวิเคราะห์ · ตรวจสอบคุณภาพ · สร้างรายงาน</div></div><div class="date">RESEARCH ENGINE · v2.3</div></div>
 <div class="rs-callout rs-warn"><b>Research sandbox:</b> เริ่มต้นด้วยข้อมูลจำลองที่ทำซ้ำได้ หรืออัปโหลด CSV ที่ไม่มีข้อมูลระบุตัวบุคคล ผลวิเคราะห์ในเบราว์เซอร์นี้เหมาะสำหรับการสำรวจและสาธิต ไม่ใช่การรับรองผลวิจัยหรือผลทางคลินิก ก่อนตีพิมพ์ต้องตรวจสอบสมมติฐาน วิธีจัดการข้อมูลสูญหาย การออกแบบการศึกษา และยืนยันผลด้วย R/Python/Stata หรือผู้เชี่ยวชาญสถิติ</div>
+<div class="rs-card" id="rsQuickStart" style="margin:14px 0;border:2px solid #9bb8df;background:linear-gradient(135deg,#f4f8ff,#ffffff)">
+ <div class="rs-row" style="justify-content:space-between;align-items:center">
+  <div><div class="eyebrow">START HERE</div><h3 style="margin:2px 0 4px;color:#18345c">Research Quick Start</h3><div class="sub">เริ่มนำเข้าข้อมูลและเปิดเครื่องมือวิเคราะห์ได้จากจุดนี้</div></div>
+  <span class="rs-chip" style="font-size:11px">QUICK ACCESS</span>
+ </div>
+ <div class="rs-row" style="margin-top:12px">
+  <button class="rs-btn" style="padding:12px 16px;font-size:13px" onclick="rsLoadDemo()">1 · Load demo dataset (n=600)</button>
+  <label class="rs-btn alt" style="padding:12px 16px;font-size:13px;cursor:pointer" for="rsFile">2 · Import CSV</label>
+  <button class="rs-btn alt" style="padding:12px 16px;font-size:13px" onclick="rsImportSession()">3 · Import TAI-TH cohort</button>
+ </div>
+ <div class="rs-row" style="margin-top:9px">
+  <button class="rs-btn alt" onclick="document.getElementById('rsAnalysisPlan').scrollIntoView({behavior:'smooth',block:'start'})">Open statistical analysis tools ↓</button>
+  <button class="rs-btn alt" onclick="document.getElementById('rsMlStudio').scrollIntoView({behavior:'smooth',block:'start'})">Open AI / ML tools ↓</button>
+ </div>
+ <div class="rs-callout" style="margin-top:10px">แนะนำ: กด Load demo dataset ก่อน จากนั้นเลื่อนลงไปที่ Analysis plan เพื่อเลือกสถิติ หรือเปิด AI / ML tools เพื่อทำ PCA, clustering และ supervised learning</div>
+</div>
 <div class="rs-card" id="rsLiveContext" style="margin:14px 0;border:1px solid #cbd8e8;background:#f8fbff">
  <div class="rs-row" style="justify-content:space-between"><div><div class="eyebrow">TAI-TH v2.3 · UNIFIED LIVE CONTEXT</div><h3 style="margin:4px 0">Case context & evidence tracking</h3><div class="rs-callout" style="margin-top:7px">บริบทนี้อ่านจาก Input Data ใน browser session เดียวกัน · ใช้รหัสเคสสมมติเท่านั้น · ไม่ใช่ระบบเวชระเบียนหรือฐานข้อมูลส่วนกลาง</div></div><div class="rs-row"><button class="rs-btn" onclick="rsLoadYouthDemoCase()">Load interactive demo case</button><button class="rs-btn alt" onclick="rsContextRender()">Refresh context</button></div></div>
  <div class="rs-grid" style="margin-top:12px">
@@ -402,7 +418,7 @@
 <div class="rs-layout" style="gap:8px;margin:0"><label class="rs-field">Study design<select id="rsDesign"><option>Cross-sectional</option><option>Cohort</option><option>Case-control</option><option>Quasi-experimental</option><option>Randomized controlled trial</option><option>Ecological</option></select></label><label class="rs-field">Target population<input id="rsPopulation" value="Adolescents aged 13–19 years"></label></div>
 <label class="rs-field">Primary outcome<select id="rsOutcome"></select></label><label class="rs-field">Primary exposure / predictor<select id="rsExposure"></select></label><label class="rs-field">Advanced predictors (numeric; multi-select)<select id="rsPredictors" multiple size="5"></select><small>กด Cmd บน Mac เพื่อเลือกหลายตัว</small></label>
 </div>
-<div class="rs-card"><h3 style="margin:0 0 8px">02 · Analysis plan</h3>
+<div class="rs-card" id="rsAnalysisPlan"><h3 style="margin:0 0 8px">02 · Analysis plan</h3>
 <label class="rs-field">Choose analysis<select id="rsMethod" onchange="rsMethodHelp()"><option value="descriptive">Descriptive statistics & frequencies</option><option value="ttest">Independent samples t-test (Welch)</option><option value="chi">Chi-square test (2×2)</option><option value="correlation">Pearson correlation</option><option value="logistic">Binary logistic regression (1 predictor)</option><option value="multipleLinear">Multiple linear regression (OLS)</option><option value="multipleLogistic">Multiple logistic regression</option><option value="anova">One-way ANOVA</option><option value="ciMean">95% CI for a mean</option><option value="ciProp">95% CI for a proportion</option></select></label>
 <div class="rs-callout" id="rsMethodDescription">สรุปค่าเฉลี่ย ส่วนเบี่ยงเบนมาตรฐาน มัธยฐาน ค่าต่ำสุด-สูงสุด และความถี่ของตัวแปร</div>
 <div class="rs-field"><span>Analysis assumptions & notes</span><div id="rsAssumptions" class="rs-callout">ตรวจสอบชนิดตัวแปร ขนาดตัวอย่าง ข้อมูลสูญหาย และการกระจายก่อนตีความผล</div></div>
