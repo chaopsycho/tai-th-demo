@@ -16,12 +16,12 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function panel(){
  const section=byId("smartcare");if(!section||byId("scLivePanel"))return;
  const el=document.createElement("div");el.id="scLivePanel";el.className="card";el.style.marginTop="15px";
- el.innerHTML='<div class="cardtitle">Live Integration Gateway · Wearable / Alerts / Dispatch</div><div class="carddesc">Smart Dispatch เลือกเจ้าหน้าที่ที่พร้อมและมีพิกัดใกล้ที่สุด · หากไม่ตอบรับ เจ้าหน้าที่เวรสามารถส่งต่อไปยังคนถัดไปได้</div><div class="grid two"><div class="field"><label>Backend API URL</label><input id="scApiBase" value="'+esc(state.base)+'" placeholder="https://your-api.onrender.com"></div><div class="field"><label>Operator API token (เก็บเฉพาะ session นี้)</label><input id="scApiToken" type="password" autocomplete="off" placeholder="ใส่ token จากผู้ดูแลระบบ"></div><div class="field"><label>VAPID public key (สำหรับ Browser Push)</label><input id="scVapidPublic" placeholder="จาก Render environment"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="scConnect">ตรวจสอบการเชื่อมต่อ</button><button class="btn" id="scRefresh">โหลดคิวเหตุการณ์จริง</button><button class="btn" id="scPush">เปิดรับ Browser Push</button></div><div id="scLiveStatus" class="note">ยังไม่ได้เชื่อมต่อ Backend · หน้า Simulation เดิมยังทำงานแยกต่างหาก</div><div class="sc-map-shell"><div class="sc-map-head"><div><b>Incident Command Map</b><div class="muted">แผนที่เหตุการณ์และทีมตอบสนองในชุมชน</div></div><div class="sc-map-tools"><button class="btn" id="scMapFit">แสดงทุกจุด</button><button class="btn" id="scMapRefresh">อัปเดตแผนที่</button></div></div><div id="scIncidentMap" class="sc-map"></div><div class="sc-map-legend"><span><i class="sc-map-dot" style="background:#dc4c55"></i>ผู้ป่วย / จุดเกิดเหตุ</span><span><i class="sc-map-dot" style="background:#2686d8"></i>เจ้าหน้าที่ / ผู้ตอบสนอง</span></div><div class="sc-map-note" id="scMapNote">แผนที่จะแสดงเมื่อเชื่อมต่อ Backend และมีพิกัดจากอุปกรณ์หรือเจ้าหน้าที่</div></div><div id="scLiveEvents" style="overflow:auto;margin-top:10px"></div><div class="disclaimer">พิกัดที่แสดงคือพิกัดล่าสุดที่อุปกรณ์ส่งมา ไม่ใช่การยืนยันตำแหน่งปัจจุบัน หากข้อมูลเก่าหรืออุปกรณ์ออฟไลน์ ต้องโทรยืนยัน/ประสานผู้ดูแลในพื้นที่ก่อนออกปฏิบัติการ</div><div class="disclaimer" style="margin-top:12px">ข้อจำกัดความปลอดภัย: เหตุการณ์จะเก็บถาวรเมื่อกำหนด PostgreSQL DATABASE_URL มิฉะนั้นเก็บในหน่วยความจำ; ยังต้องเพิ่ม login/role, audit log, encryption, consent และการทดสอบก่อนใช้จริง</div>';
+ el.innerHTML='<div class="cardtitle">Live Integration Gateway · Wearable / Alerts / Dispatch</div><div class="carddesc">Smart Dispatch เลือกเจ้าหน้าที่ที่พร้อมและมีพิกัดใกล้ที่สุด · หากไม่ตอบรับ เจ้าหน้าที่เวรสามารถส่งต่อไปยังคนถัดไปได้</div><div class="grid two"><div class="field"><label>Backend API URL</label><input id="scApiBase" value="'+esc(state.base)+'" placeholder="https://your-api.onrender.com"></div><div class="field"><label>Operator API token (เก็บเฉพาะ session นี้)</label><input id="scApiToken" type="password" autocomplete="off" placeholder="ใส่ token จากผู้ดูแลระบบ"></div><div class="field"><label>VAPID public key (สำหรับ Browser Push)</label><input id="scVapidPublic" placeholder="จาก Render environment"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="scConnect">ตรวจสอบการเชื่อมต่อ</button><button class="btn" id="scRefresh">โหลดคิวเหตุการณ์จริง</button><button class="btn" id="scPush">เปิดรับ Browser Push</button></div><div id="scLiveStatus" class="note">ยังไม่ได้เชื่อมต่อ Backend · หน้า Simulation เดิมยังทำงานแยกต่างหาก</div><div class="grid two" style="margin-top:10px"><div class="field"><label>รหัสผู้ตอบสนองชุมชน</label><select id="scResponderId"><option value="">เชื่อมต่อ Backend เพื่อโหลดรายชื่อ</option></select></div><div class="field"><label>สถานะการรับเหตุ</label><select id="scResponderAvailable"><option value="true">พร้อมรับเหตุ</option><option value="false">ไม่พร้อม / พักเวร</option></select></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="scUpdateResponder">อัปเดตสถานะ + ส่งพิกัด GPS ปัจจุบัน</button></div><div id="scResponderStatus" class="note">ผู้ตอบสนองต้องกดอนุญาตตำแหน่งบนอุปกรณ์ของตนเอง · พิกัดมีอายุใช้งาน 5 นาทีสำหรับ Smart Dispatch</div><div class="sc-map-shell"><div class="sc-map-head"><div><b>Incident Command Map</b><div class="muted">แผนที่เหตุการณ์และทีมตอบสนองในชุมชน</div></div><div class="sc-map-tools"><button class="btn" id="scMapFit">แสดงทุกจุด</button><button class="btn" id="scMapRefresh">อัปเดตแผนที่</button></div></div><div id="scIncidentMap" class="sc-map"></div><div class="sc-map-legend"><span><i class="sc-map-dot" style="background:#dc4c55"></i>ผู้ป่วย / จุดเกิดเหตุ</span><span><i class="sc-map-dot" style="background:#2686d8"></i>เจ้าหน้าที่ / ผู้ตอบสนอง</span></div><div class="sc-map-note" id="scMapNote">แผนที่จะแสดงเมื่อเชื่อมต่อ Backend และมีพิกัดจากอุปกรณ์หรือเจ้าหน้าที่</div></div><div id="scLiveEvents" style="overflow:auto;margin-top:10px"></div><div class="disclaimer">พิกัดที่แสดงคือพิกัดล่าสุดที่อุปกรณ์ส่งมา ไม่ใช่การยืนยันตำแหน่งปัจจุบัน หากข้อมูลเก่าหรืออุปกรณ์ออฟไลน์ ต้องโทรยืนยัน/ประสานผู้ดูแลในพื้นที่ก่อนออกปฏิบัติการ</div><div class="disclaimer" style="margin-top:12px">ข้อจำกัดความปลอดภัย: เหตุการณ์จะเก็บถาวรเมื่อกำหนด PostgreSQL DATABASE_URL มิฉะนั้นเก็บในหน่วยความจำ; ยังต้องเพิ่ม login/role, audit log, encryption, consent และการทดสอบก่อนใช้จริง</div>';
  section.insertBefore(el,section.lastElementChild);
  byId("scApiBase").value=state.base;byId("scApiToken").value=state.token;
  byId("scConnect").addEventListener("click",connect);
  byId("scRefresh").addEventListener("click",loadEvents);
- byId("scPush").addEventListener("click",subscribePush);byId("scMapFit").addEventListener("click",fitMap);byId("scMapRefresh").addEventListener("click",loadEvents);
+ byId("scPush").addEventListener("click",subscribePush);byId("scMapFit").addEventListener("click",fitMap);byId("scMapRefresh").addEventListener("click",loadEvents);byId("scUpdateResponder").addEventListener("click",updateResponderLocation);
 }
 async function api(path,options={}){
  const base=byId("scApiBase").value.trim().replace(/\/$/,"");
@@ -80,9 +80,29 @@ async function renderIncidentMap(events,responders){
  }catch(err){note.textContent=err.message+" · ใช้ลิงก์เปิดแผนที่รายเหตุการณ์ด้านล่างแทนได้";}
 }
 
+async function updateResponderLocation(){
+ const responderId=byId("scResponderId").value;
+ if(!responderId){alert("กรุณาเชื่อมต่อ Backend และเลือกรหัสผู้ตอบสนอง");return}
+ const available=byId("scResponderAvailable").value==="true";
+ const send=async(coords)=>{
+  const body={available};
+  if(coords){body.lat=coords.latitude;body.lon=coords.longitude}
+  await api("/api/smartcare/responders/"+encodeURIComponent(responderId)+"/availability",{method:"POST",body:JSON.stringify(body)});
+  byId("scResponderStatus").textContent="อัปเดตแล้ว · "+responderId+" · "+(available?"พร้อมรับเหตุ":"ไม่พร้อมรับเหตุ")+(coords?" · GPS "+coords.latitude.toFixed(5)+", "+coords.longitude.toFixed(5)+" · ใช้จัดลำดับได้ 5 นาที":" · ไม่ได้ส่งพิกัดใหม่");
+  await loadEvents();
+ };
+ try{
+  if(!available){await send(null);return}
+  if(!navigator.geolocation)throw new Error("อุปกรณ์นี้ไม่รองรับ GPS ผ่าน browser");
+  navigator.geolocation.getCurrentPosition(pos=>send(pos.coords).catch(e=>alert("บันทึกสถานะไม่สำเร็จ: "+e.message)),err=>alert("รับพิกัดไม่ได้: "+err.message+" · ตรวจ permission และ HTTPS"),{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+ }catch(e){alert("อัปเดตไม่สำเร็จ: "+e.message)}
+}
 async function loadEvents(){
  try{
   const data=await api("/api/smartcare/events");await renderIncidentMap(data.events||[],data.responders||[]);
+  const responderSelect=byId("scResponderId"),priorResponder=responderSelect.value;
+  responderSelect.innerHTML=(data.responders||[]).map(r=>'<option value="'+esc(r.id)+'">'+esc(r.id)+' · '+esc(r.role||"ผู้ตอบสนอง")+' · '+esc(r.zone||"ไม่ระบุโซน")+'</option>').join("")||'<option value="">ไม่พบรายชื่อผู้ตอบสนอง</option>';
+  if((data.responders||[]).some(r=>String(r.id)===priorResponder))responderSelect.value=priorResponder;
   byId("scLiveEvents").innerHTML='<b>Live events · ตรวจสอบพิกัดผู้ป่วย</b><table class="table"><thead><tr><th>เหตุการณ์</th><th>ผู้รับบริการ</th><th>พิกัดและตำแหน่ง</th><th>ระดับ</th><th>ผู้รับเหตุ</th><th>สถานะ</th><th>Action</th></tr></thead><tbody>'+data.events.map(e=>'<tr><td>'+esc(e.label)+'<br><span class="muted">'+esc(e.createdAt)+'</span></td><td>'+esc(e.patientCode)+'</td><td>'+locationPanel(e)+'</td><td>'+esc(e.level)+'</td><td>'+esc(e.assignee||"ยังไม่มีผู้รับ")+'</td><td>'+esc(e.status)+'</td><td>'+(e.status==="notified"||e.status==="pending"||e.status==="assigned"?'<button class="btn" data-sc-action="accept" data-id="'+esc(e.id)+'">ยืนยันรับเหตุ</button><button class="btn" data-sc-action="escalate" data-id="'+esc(e.id)+'">แจ้งคนถัดไป</button>':'')+(e.status!=="resolved"?'<button class="btn" data-sc-action="progress" data-id="'+esc(e.id)+'">กำลังช่วย</button><button class="btn" data-sc-action="resolve" data-id="'+esc(e.id)+'">ปิดเหตุ</button>':'')+'</td></tr>').join("")+'</tbody></table>';
   byId("scLiveEvents").querySelectorAll("[data-sc-action]").forEach(btn=>btn.addEventListener("click",async()=>{try{const result=await api("/api/smartcare/events/"+btn.dataset.id+"/"+btn.dataset.scAction,{method:"POST",body:"{}"});if(btn.dataset.scAction==="escalate"&&result.dispatch)alert("ส่งแจ้งเตือนไปยัง "+result.dispatch.responderId+(result.dispatch.distanceKm!=null?" · ระยะเส้นตรง "+result.dispatch.distanceKm.toFixed(1)+" กม.":""));else if(btn.dataset.scAction==="escalate")alert("ไม่พบเจ้าหน้าที่สำรองที่พร้อมรับเหตุ");await loadEvents()}catch(e){alert(e.message)}}));
  }catch(e){byId("scLiveEvents").textContent="โหลดคิวเหตุการณ์ไม่ได้: "+e.message;}
@@ -92,8 +112,10 @@ window.scCreateEvent=async function(){
  const patientCode=byId("scEventPatient").value,type=byId("scEventType").value;
  if(!patientCode){alert("กรุณาเลือกผู้สูงอายุ");return}
  try{
-  const result=await api("/api/smartcare/events",{method:"POST",body:JSON.stringify({patientCode,type,zone:"ชุมชน A"})});
-  alert("ส่งเหตุการณ์ไป Backend แล้ว · "+result.event.id+" · สถานะ "+result.event.status);
+  const patient=typeof scPatients!=="undefined"?scPatients.find(p=>p.id===patientCode):null;
+  if(type==="breath"||type==="violence")alert("เหตุการณ์ฉุกเฉิน: โปรดโทร 1669/หน่วยฉุกเฉินหรือหน่วยงานที่เหมาะสมทันทีตามสถานการณ์ อย่ารอการตอบรับจากผู้ตอบสนองในแอป ระบบนี้ไม่ได้โทรแจ้งเหตุแทนคุณ");
+  const result=await api("/api/smartcare/events",{method:"POST",body:JSON.stringify({patientCode,type,zone:patient?.zone||""})});
+  alert("ส่งเหตุการณ์ไป Backend แล้ว · "+result.event.id+" · สถานะ "+result.event.status+(result.dispatchReason==="manual_emergency_escalation_required"?" · ต้องประสานหน่วยฉุกเฉินโดยตรง":""));
   await loadEvents();
  }catch(e){if(confirm("ยังส่ง Backend ไม่ได้: "+e.message+"\\nต้องการสร้างเหตุการณ์จำลองในหน้าเว็บแทนหรือไม่?"))localSimulationCreate();}
 };
