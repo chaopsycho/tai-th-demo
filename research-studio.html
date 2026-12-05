@@ -59,4 +59,16 @@ function downloadCodebook(){let c=[['variable','description','type','provenance'
 function parseCSV(t){let lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);let parse=line=>{let out=[],v='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&q&&line[i+1]==='"'){v+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){out.push(v);v=''}else v+=c}out.push(v);return out};headers=parse(lines.shift());rows=lines.map(line=>{let a=parse(line),o={};headers.forEach((h,i)=>{let v=a[i]??'';o[h]=v!==''&&Number.isFinite(Number(v))?Number(v):v});return o})}
 function importCSV(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{parseCSV(String(rd.result));setData('Imported: '+f.name)}catch(err){$('dataStatus').textContent='CSV import error: '+err.message}};rd.readAsText(f)}
 function generateNational(btn){btn.disabled=true;$('genStatus').textContent='กำลังสร้างข้อมูล 200,000 แถว... กรุณารอ';setTimeout(()=>{try{const r=rng(20261205),adult=[],youth=[];function make(i,isYouth){let age=isYouth?13+Math.floor(r()*3):15+Math.floor(r()*66),smoke=r()<(isYouth?.081:.165)?1:0,vape=r()<(isYouth?.176:.015)?1:0;return{case_id:(isYouth?'GYTS':'NSO')+'_SYN_'+String(i+1).padStart(6,'0'),cohort:isYouth?'GYTS_YOUTH_SYNTHETIC':'NSO_ADULT_SYNTHETIC',age,sex_male:r()<.49?1:0,region:['Bangkok','Central','Northern','Northeastern','Eastern','Southern'][Math.floor(r()*6)],current_smoking:smoke,current_vaping:vape,peer_exposure:r()<.25?1:0,family_exposure:r()<.15?1:0,cigarettes_per_day:smoke?1+Math.floor(r()*20):0,distress_score:Math.round(r()*20),support_score:Math.round(r()*20),synthetic:1,calibration_source:'illustrative_assumption_not_population_estimate'}}let ah=Object.keys(make(0,false)),yh=Object.keys(make(0,true));for(let i=0;i<160000;i++)adult.push(make(i,false));for(let i=0;i<40000;i++)youth.push(make(i,true));save('TAI-TH_NSO_Adult_160000_SYNTHETIC.csv',csv(adult,ah));save('TAI-TH_GYTS_Youth_40000_SYNTHETIC.csv',csv(youth,yh));$('genStatus').textContent='สร้างเสร็จแล้ว: Adult 160,000 + Youth 40,000 · CSV แยกไฟล์ · Synthetic only';log('Generated 200,000 synthetic records and initiated cohort CSV downloads')}catch(err){$('genStatus').textContent='Generation failed: '+err.message}finally{btn.disabled=false}},30)}
+</script>
+<script>
+(function(){
+ function reportHeight(){
+  const h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,document.documentElement.offsetHeight,document.body.offsetHeight);
+  if(window.parent&&window.parent!==window)window.parent.postMessage({type:"TAI_RESEARCH_HEIGHT",height:h},"*");
+ }
+ window.addEventListener("load",reportHeight);
+ window.addEventListener("resize",reportHeight);
+ if("ResizeObserver" in window)new ResizeObserver(reportHeight).observe(document.body);
+ requestAnimationFrame(reportHeight);setTimeout(reportHeight,250);setTimeout(reportHeight,900);
+})();
 </script></body></html>
