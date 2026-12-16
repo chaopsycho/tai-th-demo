@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#101d35"/>
+<rect x="54" y="54" width="404" height="404" rx="92" fill="#20b8b0"/>
+<circle cx="256" cy="205" r="93" fill="#fff"/>
+<path d="M232 139h48v42h42v48h-42v42h-48v-42h-42v-48h42z" fill="#172b49"/>
+<path d="M256 294c-44 0-80 36-80 80v18h160v-18c0-44-36-80-80-80z" fill="#fff" opacity=".94"/>
+<text x="256" y="444" text-anchor="middle" font-family="Arial,sans-serif" font-size="47" font-weight="700" fill="#fff">TAI-TH</text>
+</svg>
