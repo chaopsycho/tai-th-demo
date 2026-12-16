@@ -26,8 +26,42 @@ async function ensureSchema() {
     ALTER TABLE tai_smartcare_events ADD COLUMN IF NOT EXISTS accuracy_m DOUBLE PRECISION;
     ALTER TABLE tai_smartcare_events ADD COLUMN IF NOT EXISTS dispatch_history JSONB;
     CREATE INDEX IF NOT EXISTS tai_smartcare_events_created_idx ON tai_smartcare_events(created_at DESC);
+    CREATE TABLE IF NOT EXISTS tai_smartcare_push_subscriptions (
+      endpoint TEXT PRIMARY KEY, responder_id TEXT NOT NULL,
+      subscription JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS tai_smartcare_push_responder_idx ON tai_smartcare_push_subscriptions(responder_id);
   `);
   await schemaPromise;
+}
+async function savePushSubscription(responderId, subscription) {
+  const endpoint=String(subscription?.endpoint||"");
+  if(!endpoint) throw new Error("Push subscription endpoint is required");
+  if(pool) {
+    await pool.query(`INSERT INTO tai_smartcare_push_subscriptions(endpoint,responder_id,subscription)
+      VALUES($1,$2,$3) ON CONFLICT(endpoint) DO UPDATE SET responder_id=EXCLUDED.responder_id,
+      subscription=EXCLUDED.subscription,updated_at=NOW()`,
+      [endpoint,String(responderId),JSON.stringify(subscription)]);
+  } else {
+    const index=subscriptions.findIndex(s=>s.subscription?.endpoint===endpoint);
+    const item={responderId:String(responderId),subscription};
+    if(index>=0) subscriptions[index]=item; else subscriptions.push(item);
+  }
+}
+async function listPushSubscriptions(responderId) {
+  if(pool) {
+    const result=await pool.query("SELECT responder_id,subscription FROM tai_smartcare_push_subscriptions WHERE responder_id=$1",[String(responderId)]);
+    return result.rows.map(r=>({responderId:r.responder_id,subscription:r.subscription}));
+  }
+  return subscriptions.filter(s=>s.responderId===String(responderId));
+}
+async function removePushSubscription(endpoint) {
+  if(pool) await pool.query("DELETE FROM tai_smartcare_push_subscriptions WHERE endpoint=$1",[endpoint]);
+  else {
+    const index=subscriptions.findIndex(s=>s.subscription?.endpoint===endpoint);
+    if(index>=0) subscriptions.splice(index,1);
+  }
 }
 function fromRow(r) {
   return {id:r.id,patientCode:r.patient_code,type:r.event_type,level:r.level,zone:r.zone,lat:r.lat,lon:r.lon,telemetry:r.telemetry,source:r.source,createdAt:new Date(r.created_at).toISOString(),locationAt:r.location_at?new Date(r.location_at).toISOString():null,accuracyM:r.accuracy_m==null?null:Number(r.accuracy_m),status:r.status,assignee:r.assignee,notificationResults:r.notification_results||[],dispatchHistory:r.dispatch_history||[],resolvedAt:r.resolved_at||null};
@@ -138,9 +172,21 @@ async function notify(event, responder) {
     }).then(r=>({channel:"sms",ok:r.ok,status:r.status})).catch(()=>({channel:"sms",ok:false})));
   }
   if (vapidPublic && vapidPrivate && process.env.VAPID_SUBJECT && responder?.id) {
-    for (const sub of subscriptions.filter(s=>s.responderId===responder.id)) {
-      tasks.push(webpush.sendNotification(sub.subscription,JSON.stringify({title:"TAI-TH: มีเหตุการณ์ใหม่",body:textMessage,eventId:event.id,level:event.level}))
-        .then(()=>({channel:"webpush",ok:true})).catch(()=>({channel:"webpush",ok:false})));
+    try {
+      const pushSubscriptions=await listPushSubscriptions(responder.id);
+      for(const sub of pushSubscriptions) {
+        tasks.push(webpush.sendNotification(sub.subscription,JSON.stringify({title:"TAI-TH: มีเหตุการณ์ใหม่",body:textMessage,eventId:event.id,level:event.level}))
+          .then(()=>({channel:"webpush",ok:true}))
+          .catch(async error=>{
+            const status=Number(error?.statusCode||error?.status||0);
+            if(status===404||status===410) {
+              try { await removePushSubscription(sub.subscription.endpoint); } catch {}
+            }
+            return {channel:"webpush",ok:false,status:status||undefined,reason:status===404||status===410?"subscription_expired":"push_delivery_failed"};
+          }));
+      }
+    } catch {
+      tasks.push(Promise.resolve({channel:"webpush",ok:false,reason:"subscription_lookup_failed"}));
     }
   }
   return Promise.all(tasks);
@@ -261,8 +307,18 @@ export async function handleSmartCare(req,res) {
   }
   if(req.method==="POST"&&path==="/api/smartcare/push/subscribe"){
     if(!vapidPublic||!vapidPrivate||!process.env.VAPID_SUBJECT)return reply(res,503,{error:"Web Push is not configured"});
-    try{const b=await body(req);if(!b.responderId||!b.subscription?.endpoint)return reply(res,400,{error:"responderId and subscription are required"});subscriptions.push({responderId:String(b.responderId),subscription:b.subscription});return reply(res,201,{ok:true});}
-    catch{return reply(res,400,{error:"Invalid subscription"});}
+    try {
+      const b=await body(req);
+      if(!b.responderId||!b.subscription?.endpoint||!b.subscription?.keys?.p256dh||!b.subscription?.keys?.auth)
+        return reply(res,400,{error:"A valid responderId and Push subscription are required"});
+      if(!responders.some(r=>String(r.id)===String(b.responderId)))
+        return reply(res,404,{error:"Responder is not registered"});
+      await savePushSubscription(b.responderId,b.subscription);
+      return reply(res,201,{ok:true,persistent:Boolean(pool),responderId:String(b.responderId)});
+    } catch(e) {
+      console.error("Push subscription save failed:",e.message);
+      return reply(res,500,{error:"Could not save Push subscription"});
+    }
   }
   return reply(res,404,{error:"Smart Care endpoint not found"});
 }
