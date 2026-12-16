@@ -200,7 +200,7 @@ export async function handleSmartCare(req,res) {
   const path=url.pathname;
   if (!path.startsWith("/api/smartcare/")) return false;
   if (req.method==="GET" && path==="/api/smartcare/status") {
-    return reply(res,200,{ok:true,service:"tai-th-smartcare",mode:pool?"postgresql":"memory-prototype",deviceIngestConfigured:Boolean(deviceToken),flespiWebhookConfigured:Boolean(flespiToken),operatorApiConfigured:Boolean(appToken),lineConfigured:Boolean(process.env.LINE_CHANNEL_ACCESS_TOKEN),smsConfigured:Boolean(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN),webPushConfigured:Boolean(vapidPublic&&vapidPrivate&&process.env.VAPID_SUBJECT),persistence:pool?"PostgreSQL persistent storage":"in-memory only; events reset when service restarts"});
+    return reply(res,200,{ok:true,service:"tai-th-smartcare",mode:pool?"postgresql":"memory-prototype",deviceIngestConfigured:Boolean(deviceToken),flespiWebhookConfigured:Boolean(flespiToken),operatorApiConfigured:Boolean(appToken),lineConfigured:Boolean(process.env.LINE_CHANNEL_ACCESS_TOKEN),smsConfigured:Boolean(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN),webPushConfigured:Boolean(vapidPublic&&vapidPrivate&&process.env.VAPID_SUBJECT),persistence:pool?"PostgreSQL persistent storage":"in-memory only; events reset when service restarts",pushSubscriptionStorage:pool?"PostgreSQL persistent storage":"in-memory only; subscriptions reset when service restarts",responderCount:responders.length});
   }
   if (pool && path!=="/api/smartcare/status") { try { await ensureSchema(); } catch(e) { console.error("Smart Care database unavailable:",e.message); return reply(res,503,{error:"Smart Care database unavailable"}); } }
 
