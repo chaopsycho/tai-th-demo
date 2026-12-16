@@ -282,6 +282,42 @@ main.main{height:auto!important;min-height:100vh;min-height:100dvh;overflow:visi
 <section class="page" id="smartcare">
 <div class="heading"><div><div class="eyebrow">COMMUNITY-BASED REMOTE CARE</div><h1>Smart Care & Safety Network</h1><div class="sub">ระบบติดตามความปลอดภัยผู้สูงอายุ เชื่อมผู้ดูแล อสม. และหน่วยบริการสุขภาพในชุมชน</div></div><div class="date">Prototype · Simulation mode</div></div>
 <div class="banner"><b>PROTOTYPE / LIVE API OPTIONAL</b> — ทะเบียนผู้สูงอายุและตำแหน่งในตารางเดิมเป็นข้อมูลตัวอย่าง ส่วนเหตุการณ์สามารถส่งเข้า Backend ได้เมื่อกำหนด API URL และ token; การเชื่อม wearable จริงต้องตั้งค่า gateway ของผู้ผลิตและทดสอบอุปกรณ์ก่อน</div>
+<div class="card" style="margin-bottom:15px;border-color:#b9d9e5;background:linear-gradient(120deg,#f2fbff,#ffffff)">
+<div class="cardtitle">LIVE ELDERLY MONITOR · Hybrid Wearable Simulation</div>
+<div class="carddesc">จำลอง GPS, Safe Zone, movement, HR และ SpO₂ เพื่อสาธิต workflow เท่านั้น — ไม่มีการอ่านเซนเซอร์จริง</div>
+<div class="grid two">
+ <div>
+  <div class="field"><label>เลือกผู้สูงอายุที่ต้องการติดตาม</label><select id="scTrackPatient"></select></div>
+  <div class="grid three">
+   <div class="card"><div class="kpismall">ตำแหน่ง</div><div class="statbig" id="scTrackLocation">ในพื้นที่ปลอดภัย</div></div>
+   <div class="card"><div class="kpismall">Heart Rate</div><div class="statbig" id="scTrackHR">76 bpm</div></div>
+   <div class="card"><div class="kpismall">SpO₂</div><div class="statbig" id="scTrackSpo2">97%</div></div>
+  </div>
+  <div class="note" id="scTrackCoords">พิกัดจำลอง · ยังไม่มี GPS จริง</div>
+  <div class="toolbar" style="margin-top:10px">
+   <button class="btn" onclick="scSimulate('normal')">จำลองเดินใน Safe Zone</button>
+   <button class="btn" onclick="scSimulate('wander')">จำลองออกนอกเส้นทาง</button>
+   <button class="btn" onclick="scSimulate('fall')">จำลองหกล้ม</button>
+   <button class="btn" onclick="scSimulate('heart')">จำลองชีพจรผิดปกติ</button>
+   <button class="btn" onclick="scSimulate('breath')">จำลองสัญญาณหายใจผิดปกติ</button>
+  </div>
+ </div>
+ <div>
+  <div class="card" style="background:#f7fafc">
+   <div class="cardtitle">Geofence & Movement Status</div>
+   <div id="scGeofenceStatus" class="disclaimer">อยู่ภายในพื้นที่ปลอดภัย (จำลอง)</div>
+   <div class="field"><label>รัศมี Safe Zone (เมตร)</label><input id="scGeofenceRadius" type="number" min="100" max="3000" step="100" value="500"></div>
+   <div class="note">ระบบจริงจะใช้พิกัด GPS ต่อเนื่องเทียบกับพื้นที่ที่ญาติ/ผู้ดูแลกำหนด พร้อมพิจารณาความคลาดเคลื่อนของ GPS และความถี่การส่งข้อมูล</div>
+  </div>
+  <div class="card" style="margin-top:10px">
+   <div class="cardtitle">In-app Notification Center</div>
+   <div class="toolbar"><button class="btn" onclick="scEnableBrowserAlerts()">เปิดการแจ้งเตือนของ Browser</button><span class="muted" id="scNotifyPermission">สถานะ: ยังไม่ได้อนุญาต</span></div>
+   <div id="scNotificationFeed" class="note">ยังไม่มีการแจ้งเตือน</div>
+  </div>
+ </div>
+</div>
+<div class="disclaimer" style="margin-top:10px">การแจ้งเตือนในหน้านี้เป็น Simulation และ Browser notification ขณะแท็บเปิดอยู่เท่านั้น ไม่ใช่ Mobile Push ที่ทำงานเบื้องหลัง ระบบ Push จริงต้องมี PWA/Service Worker, Push service, backend, การยินยอม และการทดสอบส่งมอบข้อความ</div>
+</div>
 <div class="grid kpis">
 <div class="card"><div class="kpihead">ผู้สูงอายุในทะเบียน <span class="kpiicon">♙</span></div><div class="kpi" id="scKpiPatients">3</div><div class="kpismall">Demo care registry</div></div>
 <div class="card"><div class="kpihead">อุปกรณ์เชื่อมต่อ (จำลอง) <span class="kpiicon">⌚</span></div><div class="kpi" id="scKpiDevices">2/3</div><div class="kpismall">GPS + SOS + health sensor</div></div>
@@ -814,6 +850,37 @@ const scTypes={wander:{label:"เสี่ยงพลัดหลง",level:"�
 function scEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function scRiskLabel(v){return ({routine:"ทั่วไป",watch:"เฝ้าระวัง",high:"เสี่ยงสูง"})[v]||v}
 function scDeviceLabel(v){return ({hybrid:"Hybrid",gps:"GPS + SOS",health:"Health",none:"ไม่มี"})[v]||v}
+let scTrack={patient:"EL-001",state:"safe",hr:76,spo2:97,lat:15.24,lon:104.85,notifications:[]};
+function scTrackRender(){
+ const sel=$("scTrackPatient");if(!sel)return;
+ const old=sel.value;sel.innerHTML=scPatients.map(p=>'<option value="'+scEsc(p.id)+'">'+scEsc(p.id)+' · '+scEsc(p.zone)+'</option>').join("");
+ if(scPatients.some(p=>p.id===old))scTrack.patient=old;sel.value=scTrack.patient;
+ $("scTrackLocation").textContent=scTrack.state==="outside"?"OUTSIDE SAFE ZONE":scTrack.state==="fall"?"FALL ALERT":"ในพื้นที่ปลอดภัย";
+ $("scTrackLocation").style.color=scTrack.state==="safe"?"#239b76":"#c44b52";
+ $("scTrackHR").textContent=scTrack.hr+" bpm";$("scTrackSpo2").textContent=scTrack.spo2+"%";
+ $("scTrackCoords").textContent="พิกัดจำลอง: "+scTrack.lat.toFixed(5)+", "+scTrack.lon.toFixed(5)+" · "+scTrack.patient;
+ $("scGeofenceStatus").textContent=scTrack.state==="outside"?"ออกนอก Safe Zone — แจ้งเตือนญาติและเจ้าหน้าที่ (จำลอง)":scTrack.state==="fall"?"สงสัยการหกล้ม — ต้องตรวจสอบผู้สูงอายุทันที (จำลอง)":"อยู่ภายในพื้นที่ปลอดภัย (จำลอง)";
+ $("scNotificationFeed").innerHTML=scTrack.notifications.length?scTrack.notifications.slice(0,5).map(n=>'<div style="padding:7px 0;border-bottom:1px solid #e5ebf2"><b>'+scEsc(n.title)+'</b><br>'+scEsc(n.body)+'<br><small>'+scEsc(n.time)+'</small></div>').join(""):"ยังไม่มีการแจ้งเตือน";
+}
+function scNotify(title,body,urgent=false){
+ const item={title,body,time:new Date().toLocaleTimeString("th-TH")};scTrack.notifications.unshift(item);scTrack.notifications=scTrack.notifications.slice(0,12);scTrackRender();
+ if("Notification" in window&&Notification.permission==="granted"){try{new Notification(title,{body,tag:"tai-th-smartcare"})}catch(e){}}
+}
+function scEnableBrowserAlerts(){
+ if(!("Notification" in window)){$("scNotifyPermission").textContent="Browser นี้ไม่รองรับ Notification";return}
+ Notification.requestPermission().then(p=>{$("scNotifyPermission").textContent="สถานะ: "+(p==="granted"?"อนุญาตแล้ว":p==="denied"?"ปฏิเสธ":"ยังไม่ได้อนุญาต");if(p==="granted")scNotify("TAI-TH Smart Care","เปิดการแจ้งเตือนบน Browser แล้ว")});
+}
+function scSimulate(kind){
+ const pid=$("scTrackPatient").value||"EL-001";scTrack.patient=pid;
+ const p=scPatients.find(x=>x.id===pid);if(!p)return;
+ const radius=Math.max(100,Number($("scGeofenceRadius").value)||500);
+ if(kind==="normal"){scTrack.state="safe";scTrack.hr=72+Math.floor(Math.random()*13);scTrack.spo2=96+Math.floor(Math.random()*3);scTrack.lat=15.24+(Math.random()-.5)*.001;scTrack.lon=104.85+(Math.random()-.5)*.001;scNotify("Movement update · "+pid,"ผู้สูงอายุอยู่ใน Safe Zone (ข้อมูลจำลอง)")}
+ if(kind==="wander"){scTrack.state="outside";scTrack.hr=92;scTrack.spo2=96;scTrack.lat=15.24+(radius/111000)*1.5;scTrack.lon=104.85+(radius/111000)*1.5; $("scEventPatient").value=pid;$("scEventType").value="wander";$("scEventNote").value="ออกนอก Safe Zone รัศมี "+radius+" เมตร (จำลอง)";scCreateEvent();scNotify("Geofence Alert · "+pid,"ออกนอกพื้นที่ปลอดภัย แจ้งญาติและเจ้าหน้าที่แล้ว (จำลอง)",true)}
+ if(kind==="fall"){scTrack.state="fall";scTrack.hr=108;scTrack.spo2=94;$("scEventPatient").value=pid;$("scEventType").value="fall";$("scEventNote").value="Accelerometer/Gyroscope pattern สงสัยการล้ม (จำลอง)";scCreateEvent();scNotify("Fall Alert · "+pid,"สงสัยการหกล้ม โปรดตรวจสอบผู้สูงอายุทันที (จำลอง)",true)}
+ if(kind==="heart"){scTrack.hr=148;scTrack.spo2=95;$("scEventPatient").value=pid;$("scEventType").value="heart";$("scEventNote").value="ชีพจรสูงผิดปกติในสถานการณ์จำลอง";scCreateEvent();scNotify("Vital Sign Alert · "+pid,"พบค่าชีพจรผิดปกติในข้อมูลจำลอง ต้องประเมินโดยบุคลากร",true)}
+ if(kind==="breath"){scTrack.hr=112;scTrack.spo2=86;$("scEventPatient").value=pid;$("scEventType").value="breath";$("scEventNote").value="SpO₂ ต่ำในสถานการณ์จำลอง";scCreateEvent();scNotify("Respiratory Alert · "+pid,"พบ SpO₂ ต่ำในข้อมูลจำลอง หากเกิดจริงและมีอาการรุนแรงให้เรียกบริการฉุกเฉินทันที",true)}
+ scRender();scTrackRender();
+}
 function scRender(){
  $("scKpiPatients").textContent=scPatients.length;
  $("scKpiDevices").textContent=scPatients.filter(p=>p.device!=="none"&&p.status!=="offline (จำลอง)").length+"/"+scPatients.length;
@@ -824,6 +891,7 @@ function scRender(){
  const sel=$("scEventPatient"),old=sel.value;sel.innerHTML=scPatients.map(p=>'<option value="'+scEsc(p.id)+'">'+scEsc(p.id)+' · '+scEsc(p.zone)+'</option>').join("");if(scPatients.some(p=>p.id===old))sel.value=old;
  $("scEventRows").innerHTML=scEvents.map(e=>'<tr><td><b>'+scEsc(e.code)+'</b><br>'+scEsc(e.type)+'<br><span class="muted">'+scEsc(e.time)+' · '+scEsc(e.note)+'</span></td><td>'+scEsc(e.patient)+'</td><td><span class="tag '+e.tag+'">'+scEsc(e.level)+'</span></td><td>'+scEsc(e.assignee)+'</td><td>'+scEsc(e.status)+'</td><td>'+(e.status==="รอรับเรื่อง"?'<button class="btn" onclick="scAction('+e.id+',\'ack\')">รับเรื่อง</button>':'')+(e.status!=="ปิดเหตุ"?'<button class="btn" onclick="scAction('+e.id+',\'progress\')">กำลังช่วยเหลือ</button><button class="btn" onclick="scAction('+e.id+',\'close\')">ปิดเหตุ</button>':'')+'</td></tr>').join("");
  $("scEventEmpty").style.display=scEvents.length?"none":"block";
+ const trackSel=$("scTrackPatient");if(trackSel&&!trackSel.options.length){scTrack.patient=scPatients[0]?.id||"";scTrackRender()}
 }
 function scAddPatient(){
  const id=$("scNewId").value.trim().toUpperCase();
@@ -840,7 +908,7 @@ function scCreateEvent(){
  if(type==="wander"||type==="fall"||type==="sos") {const local=scResponders.find(r=>r.zone===p.zone&&r.status.includes("พร้อม"));if(local)assignee=local.name}
  const now=new Date(),time=now.toLocaleString("th-TH",{dateStyle:"short",timeStyle:"short"});
  scEvents.unshift({id:scNextEvent++,code:"SC-"+String(scNextEvent-1).padStart(3,"0"),patient:pid,type:t.label,level:t.level,tag:t.tag,assignee,status:"รอรับเรื่อง",time,note:$("scEventNote").value.trim()||"ไม่มีรายละเอียดเพิ่มเติม"});
- $("scEventNote").value="";scRender();
+ $("scEventNote").value="";scRender();scNotify("Safety alert · "+pid,t.label+" · ผู้รับแจ้ง: ญาติและเจ้าหน้าที่ชุมชน (จำลอง)",type==="breath"||type==="violence");
  if(type==="breath"||type==="violence")alert("เหตุการณ์จำลองระดับฉุกเฉิน: ในระบบจริงให้ประสาน 1669/หน่วยฉุกเฉินหรือหน่วยงานที่เหมาะสมทันที ไม่รอการตอบรับจากอาสาสมัคร");
 }
 function scAction(id,action){
@@ -852,6 +920,7 @@ function scAction(id,action){
 }
 
 scRender();
+if($("scTrackPatient")){$("scTrackPatient").addEventListener("change",e=>{scTrack.patient=e.target.value;scTrackRender()});scTrackRender();}
 buildItemAssessment();
 
 /* Youth tobacco care and spatial 8-color modules */
