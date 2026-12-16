@@ -31,7 +31,7 @@ main.main{height:auto!important;min-height:100vh;min-height:100dvh;overflow:visi
 
 /* TAI-TH DataLab workspace */
 .datalab-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}.datalab-tabs .btn{font-size:11px}.lab-panel{margin-bottom:12px}.lab-panel .grid.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lab-panel label{display:grid;gap:6px;color:#64748b;font-size:12px}.lab-panel select,.lab-panel input{width:100%;min-width:0}.lab-result{overflow:auto}.lab-panel .grid.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@media(max-width:700px){.lab-panel .grid.two,.lab-panel .grid.three{grid-template-columns:1fr}}
-</style></head><body><aside class="side"><div class="brand"><div class="logo">T</div><div><strong>TAI-TH</strong><small>PUBLIC HEALTH INTELLIGENCE</small></div></div><div class="navlabel">COMMAND & INTELLIGENCE</div><nav class="nav">
+</style><meta name="theme-color" content="#101d35"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TAI-TH Safety"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icons/tai-th-safety.svg"><link rel="apple-touch-icon" href="./icons/tai-th-safety.svg"></head><body><aside class="side"><div class="brand"><div class="logo">T</div><div><strong>TAI-TH</strong><small>PUBLIC HEALTH INTELLIGENCE</small></div></div><div class="navlabel">COMMAND & INTELLIGENCE</div><nav class="nav">
 <button data-page="democenter"><span class="ico">▶</span><span>Executive Demo & Model Studio</span></button>
 <button class="active" data-page="overview"><span class="ico">◫</span><span>Executive Overview</span></button><button data-page="intelligence"><span class="ico">◈</span><span>Integrated Intelligence</span></button><button data-page="workbench"><span class="ico">▦</span><span>Youth Intelligence Workbench</span></button><button data-page="youthhub"><span class="ico">✦</span><span>Youth Intelligence Hub</span></button>
 <div class="navlabel">DATA & RESEARCH</div>
@@ -1041,7 +1041,30 @@ document.addEventListener("input",e=>{if(e.target&&((e.target.id||"").startsWith
 document.addEventListener("change",e=>{if(e.target&&((e.target.id||"").startsWith("in_")||(e.target.id||"").startsWith("item_")))syncYouthLiveState()});
 syncYouthLiveState();
 yInit();spInit();
-</script><script src="./smartcare-live.js"></script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./smartcare-sw.js").catch(()=>{});}</script>
+</script><script src="./smartcare-live.js"></script><script>
+(()=> {
+ let installPrompt=null;
+ const btn=document.createElement("button");
+ btn.id="taiPwaInstall";btn.type="button";btn.textContent="ติดตั้ง TAI-TH Safety";
+ btn.setAttribute("aria-label","ติดตั้ง TAI-TH Safety เป็นแอป");
+ btn.style.cssText="position:fixed;right:18px;bottom:18px;z-index:9999;border:0;border-radius:999px;padding:12px 17px;background:#172b49;color:#fff;font-weight:700;font-size:12px;box-shadow:0 5px 20px #172b4940;cursor:pointer";
+ document.addEventListener("DOMContentLoaded",()=>{document.body.appendChild(btn)});
+ if(document.readyState!=="loading")document.body.appendChild(btn);
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;btn.hidden=false});
+ window.addEventListener("appinstalled",()=>{installPrompt=null;btn.textContent="ติดตั้งแล้ว ✓";btn.disabled=true});
+ btn.addEventListener("click",async()=>{
+  if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;btn.textContent=choice.outcome==="accepted"?"ติดตั้งแล้ว ✓":"ติดตั้ง TAI-TH Safety";installPrompt=null;return}
+  if(window.matchMedia("(display-mode: standalone)").matches){alert("TAI-TH Safety กำลังทำงานในโหมดแอปแล้ว");return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(ios?"บน iPhone/iPad: แตะปุ่ม Share แล้วเลือก Add to Home Screen":"หากไม่พบคำสั่งติดตั้ง ให้เปิดเว็บไซต์ผ่าน Chrome/Edge เวอร์ชันล่าสุด และตรวจสอบว่าเว็บไซต์โหลดผ่าน HTTPS");
+ });
+ if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./smartcare-sw.js",{scope:"./"})
+   .then(reg=>{if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});})
+   .catch(err=>console.warn("TAI-TH service worker registration failed",err)));
+ }
+})();
+</script>
 <script>
 /* Youth Intelligence Workbench: browser-local dataset workspace */
 let wbData=null,wbStepNow="data";
