@@ -32,6 +32,7 @@ main.main{height:auto!important;min-height:100vh;min-height:100dvh;overflow:visi
 /* TAI-TH DataLab workspace */
 .datalab-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}.datalab-tabs .btn{font-size:11px}.lab-panel{margin-bottom:12px}.lab-panel .grid.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lab-panel label{display:grid;gap:6px;color:#64748b;font-size:12px}.lab-panel select,.lab-panel input{width:100%;min-width:0}.lab-result{overflow:auto}.lab-panel .grid.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@media(max-width:700px){.lab-panel .grid.two,.lab-panel .grid.three{grid-template-columns:1fr}}
 </style></head><body><aside class="side"><div class="brand"><div class="logo">T</div><div><strong>TAI-TH</strong><small>PUBLIC HEALTH INTELLIGENCE</small></div></div><div class="navlabel">COMMAND & INTELLIGENCE</div><nav class="nav">
+<button data-page="democenter"><span class="ico">▶</span><span>Executive Demo & Model Studio</span></button>
 <button class="active" data-page="overview"><span class="ico">◫</span><span>Executive Overview</span></button><button data-page="intelligence"><span class="ico">◈</span><span>Integrated Intelligence</span></button><button data-page="workbench"><span class="ico">▦</span><span>Youth Intelligence Workbench</span></button><button data-page="youthhub"><span class="ico">✦</span><span>Youth Intelligence Hub</span></button>
 <div class="navlabel">DATA & RESEARCH</div>
 <button data-page="inputdata"><span class="ico">✎</span><span>Input Data</span></button><button data-page="population"><span class="ico">◉</span><span>Population Analytics</span></button><button data-page="laboratory"><span class="ico">⌘</span><span>TAI-TH DataLab</span></button><button data-page="dictionary"><span class="ico">▤</span><span>Data Dictionary</span></button>
@@ -385,10 +386,49 @@ main.main{height:auto!important;min-height:100vh;min-height:100dvh;overflow:visi
 <tr><td>Governance</td><td>Consent, role access, privacy, provenance</td><td>ยังไม่ใช่ production</td><td>RBAC, encryption, ethics, retention policy</td></tr>
 </tbody></table></div>
 
+<section class="page" id="democenter">
+<style>
+#democenter .demo-hero{background:linear-gradient(120deg,#102b49,#155d70 65%,#168b87);color:#fff;border-radius:18px;padding:24px;margin:0 0 16px;display:grid;grid-template-columns:1.4fr .6fr;gap:16px;align-items:center}
+#democenter .demo-hero h1{font-size:25px;margin:5px 0 8px;color:#fff}#democenter .demo-hero p{color:#d7e8ef;line-height:1.7;margin:0}
+#democenter .demo-chip{display:inline-block;border:1px solid #8dbbc5;border-radius:30px;padding:5px 10px;font-size:10px;margin:3px}
+#democenter .demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#democenter .demo-tile{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}
+#democenter .demo-tile h3{font-size:14px;margin:5px 0;color:#172b4d}#democenter .demo-tile p{font-size:11px;color:var(--muted);line-height:1.6}
+#democenter .demo-stat{font-size:24px;font-weight:800;color:#176b87}
+#democenter .demo-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#democenter .demo-actions button{border:0;border-radius:8px;padding:10px 14px;background:#173d5a;color:#fff;cursor:pointer;font-weight:650;font-size:12px}
+#democenter .demo-actions button.secondary{background:#eaf1f7;color:#29445f}
+#democenter .demo-log{background:#101e32;color:#d9e7f4;border-radius:12px;padding:14px;font:11px/1.8 ui-monospace,monospace;max-height:230px;overflow:auto;white-space:pre-wrap}
+#democenter .demo-progress{height:8px;background:#e9eef4;border-radius:10px;overflow:hidden}#democenter .demo-progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a6a1,#4779dc);transition:width .25s}
+#democenter .demo-result{border:1px solid #dce7ef;border-radius:10px;padding:12px;background:#f8fbfd;font-size:12px;line-height:1.7}
+#democenter .demo-result table{width:100%;border-collapse:collapse}#democenter .demo-result td,#democenter .demo-result th{padding:7px;border-bottom:1px solid #e1e8ef;text-align:left}
+@media(max-width:850px){#democenter .demo-grid{grid-template-columns:1fr 1fr}#democenter .demo-hero{grid-template-columns:1fr}}
+@media(max-width:560px){#democenter .demo-grid{grid-template-columns:1fr}}
+</style>
+<div class="demo-hero"><div><div class="demo-chip">EXECUTIVE DEMONSTRATION MODE</div><h1>TAI-TH · Public Health Intelligence in Action</h1><p>ศูนย์สาธิตการทำงานแบบครบวงจร ตั้งแต่สร้างข้อมูลสังเคราะห์ นำเข้า DataLab ฝึกและทดสอบโมเดลหลายอัลกอริทึม ไปจนถึงแสดงผลวิเคราะห์และเชื่อมเส้นทางดูแลประชาชน</p></div><div><div style="font-size:44px;text-align:center">◈</div><div style="text-align:center;font-size:11px;color:#d7e8ef">Synthetic data · Reproducible seed · Human-led care</div></div></div>
+<div class="banner"><b>DEMO DATA ONLY</b> — ทุกระเบียนสร้างขึ้นเพื่อสาธิต ไม่ใช่ข้อมูลประชาชนจริง ไม่ใช่ค่าความชุก และไม่ใช้ผลโมเดลกำหนดการดูแลรายบุคคล การ Train เกิดขึ้นใน browser session นี้เท่านั้น</div>
+<div class="card" style="margin-bottom:13px"><div class="cardtitle">1 · เลือกสถานการณ์สาธิตและสร้างข้อมูล</div><div class="carddesc">สร้างข้อมูลที่มีโครงสร้างใกล้เคียงงานสาธารณสุข เพื่อทดลอง workflow การวิเคราะห์อย่างทำซ้ำได้</div><div class="grid two"><label>Scenario<select id="demoScenario"><option value="youth">Youth tobacco & psychosocial health</option><option value="ncd">Adult NCD & lifestyle risk</option><option value="elderly">Older adult safety & healthy ageing</option><option value="integrated">Integrated population health</option></select></label><label>จำนวนระเบียน<select id="demoN"><option value="300">300 · Quick demo</option><option value="600" selected>600 · Executive demo</option><option value="1200">1,200 · Extended demo</option><option value="2000">2,000 · Large demo</option></select></label></div><div class="demo-actions"><button onclick="taiDemoGenerate()">Generate synthetic dataset</button><button class="secondary" onclick="taiDemoOpenDataLab()">Open DataLab with this dataset</button><button class="secondary" onclick="taiDemoReset()">Reset demo session</button></div><div id="demoDatasetStatus" class="demo-result">ยังไม่ได้สร้างข้อมูล · เลือกสถานการณ์แล้วกด Generate synthetic dataset</div></div>
+<div class="demo-grid">
+<div class="demo-tile"><div class="eyebrow">DATA PIPELINE</div><h3>Dataset & quality</h3><div class="demo-stat" id="demoRows">—</div><p id="demoDataMeta">จำนวนระเบียนที่สร้าง · ตัวแปร · ความครบถ้วนของข้อมูล</p></div>
+<div class="demo-tile"><div class="eyebrow">MODEL TRAINING</div><h3>Algorithms executed</h3><div class="demo-stat" id="demoModels">0 / 8</div><p>Classification, cross-validation, regression, clustering, association และ visualization</p></div>
+<div class="demo-tile"><div class="eyebrow">REPRODUCIBILITY</div><h3>Experiment seed</h3><div class="demo-stat" id="demoSeed">20261216</div><p>ใช้ seed เดิมเพื่อสร้างข้อมูลและเปรียบเทียบผลการทดลองซ้ำ</p></div>
+</div>
+<div class="card" style="margin-top:13px"><div class="cardtitle">2 · Train & evaluate multiple algorithms</div><div class="carddesc">เรียกใช้เครื่องมือวิเคราะห์จริงที่มีอยู่ใน TAI-TH DataLab ไม่ใช่การแสดงตัวเลขที่กำหนดไว้ล่วงหน้า</div><div class="demo-actions"><button onclick="taiDemoTrainAll()">▶ Run complete AI / ML demonstration</button><button class="secondary" onclick="taiDemoTrainClassification()">Train classification models</button><button class="secondary" onclick="taiDemoTrainOther()">Run regression · clustering · association</button></div><div class="demo-progress"><i id="demoProgress"></i></div><div id="demoProgressText" class="carddesc" style="margin-top:7px">รอเริ่มการทดลอง</div><div id="demoTrainingResult" class="demo-result">ผลการ Train จะแสดงที่นี่ พร้อมเชื่อมผลลัพธ์ไปยัง DataLab และ Research Report</div><div id="demoTrainingLog" class="demo-log" style="margin-top:10px">[TAI-TH] Demo engine ready.
+[TAI-TH] No model has been trained yet.</div></div>
+<div class="card" style="margin-top:13px"><div class="cardtitle">3 · โมดูลบริการและการสาธิต workflow</div><div class="carddesc">แต่ละโมดูลมีหน้าที่ต่างกัน โมดูลบริการไม่ได้ถูกฝึกเป็น ML model แต่จำลองขั้นตอนการทำงานและการประสานดูแล</div><div class="demo-grid">
+<div class="demo-tile"><h3>Population & Intelligence</h3><p>ภาพรวมประชากร ตัวชี้วัด และสัญญาณระดับพื้นที่</p><button class="btn" onclick="document.querySelector('[data-page=population]').click()">Open Population Analytics</button></div>
+<div class="demo-tile"><h3>Assessment & 8-Color</h3><p>ประเมินหลายมิติ แสดงเกณฑ์และ human review</p><button class="btn" onclick="document.querySelector('[data-page=comorbidity]').click()">Open Comorbidity</button></div>
+<div class="demo-tile"><h3>Psychosocial & Tobacco Care</h3><p>ดูข้อมูลเยาวชน เส้นทางช่วยเหลือ และการติดตาม</p><button class="btn" onclick="document.querySelector('[data-page=youthcare]').click()">Open Youth Tobacco Care</button></div>
+<div class="demo-tile"><h3>AI Counseling</h3><p>สาธิตการสนทนา MI และ human escalation</p><button class="btn" onclick="document.querySelector('[data-page=counseling]').click()">Open Counseling</button></div>
+<div class="demo-tile"><h3>Smart Care & Safety</h3><p>จำลองอุปกรณ์ เหตุการณ์ และการตอบสนองของชุมชน</p><button class="btn" onclick="document.querySelector('[data-page=smartcare]').click()">Open Smart Care</button></div>
+<div class="demo-tile"><h3>Evaluation & Research</h3><p>ติดตามผลลัพธ์ ประเมินคุณภาพ และออกรายงาน</p><button class="btn" onclick="document.querySelector('[data-page=evaluation]').click()">Open Evaluation</button></div>
+</div></div>
+<div class="card" style="margin-top:13px"><div class="cardtitle">4 · Executive demonstration checklist</div><div class="demo-result" id="demoChecklist">① Generate synthetic data → ② Load DataLab → ③ Train and compare models → ④ Explore visualizations → ⑤ Generate research report → ⑥ Walk through care, referral and evaluation modules.</div><p class="carddesc">สำหรับการนำเสนอ ให้ระบุชัดว่าข้อมูลและผล Train เป็นการจำลองใน browser ไม่ใช่ผลจากฐานข้อมูลจริงหรือระบบ production</p></div>
+</section>
 </main>
 <script>window.TAI_TH_API_BASE = window.TAI_TH_API_BASE || "https://tai-th-api.onrender.com";</script>
 <script>
-const $=id=>document.getElementById(id),names={workbench:"Youth Intelligence Workbench",intelligence:"Integrated Intelligence & Research",overview:"Executive Overview",youthhub:"Youth Intelligence Hub",inputdata:"Input Data",youthprofile:"Youth Psychosocial Risk Profile",population:"Population Analytics",laboratory:"TAI-TH DataLab",segments:"Risk Segmentation",prediction:"Risk Prediction",comorbidity:"Comorbidity & 8-Color Classification",dictionary:"Data Dictionary",counseling:"AI Counseling Center",evaluation:"Evaluation Workspace",smartcare:"Smart Care & Safety Network",youthcare:"Youth Tobacco Care Pathway",spatial:"Spatial 8-Color Situation Map"};
+const $=id=>document.getElementById(id),names={democenter:"Executive Demo & Model Studio",workbench:"Youth Intelligence Workbench",intelligence:"Integrated Intelligence & Research",overview:"Executive Overview",youthhub:"Youth Intelligence Hub",inputdata:"Input Data",youthprofile:"Youth Psychosocial Risk Profile",population:"Population Analytics",laboratory:"TAI-TH DataLab",segments:"Risk Segmentation",prediction:"Risk Prediction",comorbidity:"Comorbidity & 8-Color Classification",dictionary:"Data Dictionary",counseling:"AI Counseling Center",evaluation:"Evaluation Workspace",smartcare:"Smart Care & Safety Network",youthcare:"Youth Tobacco Care Pathway",spatial:"Spatial 8-Color Situation Map"};
 document.querySelectorAll("button[data-page]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===b.dataset.page));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$(b.dataset.page).classList.add("active");$("crumb").textContent=names[b.dataset.page];if(b.dataset.page==="workbench")wbRender();if(b.dataset.page==="youthhub")youthHubRender();if(b.dataset.page==="youthprofile")youthProfileRender();if(b.dataset.page==="laboratory")labTab("preprocess");window.scrollTo({top:0,behavior:"smooth"})}));
 const regions=[["Region 1",18],["Region 2",23],["Region 3",16],["Region 4",27],["Region 5",21],["Region 6",30],["Region 7",19],["Region 8",25],["Region 9",22],["Region 10",28]];
 $("regionBars").innerHTML=regions.map(r=>'<div class="barrow"><span>'+r[0]+'</span><div class="track"><div class="fill" style="width:'+r[1]*3+'%"></div></div><b>'+r[1]+'</b></div>').join("");
@@ -990,7 +1030,77 @@ function wbExportCommon(){if(!wbHarmonized){alert("กด Apply mapping & harmon
 function wbEngineChange(){let e=$("wbEngine").value;$("wbEngineStatus").textContent=e==="hybrid"?"Hybrid architecture selected · Weka/Python/R connectors not configured":e==="weka"?"Weka workflow selected · execution connector not configured":"Python/R workflow selected · execution connector not configured"}
 function wbPrepareModel(){let model=$("wbModel").value;if(!wbData){$("wbModelOutput").textContent="กรุณานำเข้าชุดข้อมูลก่อน";return}let numeric=wbData.cols.filter(c=>c.numeric).length,categorical=wbData.cols.filter(c=>!c.numeric).length;let needs=model.includes("Latent Class")?"ตัวแปรเชิงกลุ่ม":model.includes("Latent Profile")?"ตัวแปรคะแนนต่อเนื่อง":model.includes("PCA")||model.includes("K-means")?"ตัวแปรตัวเลขที่ผ่านการตรวจ missing และ standardization":"ตัวแปรที่เลือกและกำหนด distance metric";$("wbModelOutput").innerHTML='<div class="wb-note"><b>Workflow plan created:</b> '+wbEsc(model)+'<br>Dataset: '+wbData.records.length+' records · '+wbData.headers.length+' variables<br>Detected numeric: '+numeric+' · categorical: '+categorical+'<br>Next: ตรวจ missingness → เลือกตัวแปรที่เหมาะกับวิธี → preprocessing → fit model → evaluate fit/stability</div><p class="wb-muted">นี่เป็นแผนการวิเคราะห์ ไม่ใช่ผลการ fit โมเดลจริง · '+needs+'</p>'}
 function wbClear(){wbData=null;wbSchemaMap={};wbHarmonized=null;$("wbFile").value="";wbRender();$("wbVars").innerHTML='<div class="wb-empty">รอข้อมูล</div>';$("wbPrepare").innerHTML=$("wbExplore").innerHTML=$("wbDecision").innerHTML='<div class="wb-empty">นำเข้าชุดข้อมูลก่อน</div>';$("wbModelOutput").textContent="เลือกวิธีวิเคราะห์เพื่อสร้างแผนการประมวลผล";$("wbDrop").innerHTML='<div style="font-size:25px">⇧</div><strong>เริ่มต้นด้วยการนำเข้าชุดข้อมูล</strong><p>รองรับ CSV, TSV, TXT · แนะนำไม่เกิน 20 MB ใน prototype นี้</p><button class="btn" type="button" onclick="document.getElementById(\'wbFile\').click()">Choose file</button>'}
-</script></body>
+</script><script>
+(function(){
+const $=id=>document.getElementById(id);
+let demoData=null,demoSeed=20261216,demoTrained=0;
+const scenarios={
+ youth:{label:"Youth tobacco & psychosocial health",headers:["age","stress_score","bullying_exposure","ace_count","peer_exposure","tobacco_days","vape_days","support_score","region","needs_followup","wellbeing_score"]},
+ ncd:{label:"Adult NCD & lifestyle risk",headers:["age","bmi","systolic_bp","activity_days","diet_score","smoking_status","chronic_conditions","medication_adherence","region","needs_followup","wellbeing_score"]},
+ elderly:{label:"Older adult safety & healthy ageing",headers:["age","mobility_score","fall_history","social_isolation","support_score","heart_rate","spo2","chronic_conditions","region","needs_followup","wellbeing_score"]},
+ integrated:{label:"Integrated population health",headers:["age","stress_score","activity_days","social_support","tobacco_days","chronic_conditions","safety_concern","region","needs_followup","wellbeing_score"]}
+};
+function random(seed){let x=seed>>>0;return()=>{x=(1664525*x+1013904223)>>>0;return x/4294967296}}
+function sigmoid(x){return 1/(1+Math.exp(-x))}
+function generate(){
+ const key=$("demoScenario").value,sc=scenarios[key],n=+$("demoN").value,R=random(demoSeed),rows=[];
+ for(let i=0;i<n;i++){
+  const age=key==="youth"?15+Math.floor(R()*10):key==="elderly"?60+Math.floor(R()*30):key==="ncd"?30+Math.floor(R()*45):15+Math.floor(R()*75);
+  const region=["North","Central","Northeast","South","East"][Math.floor(R()*5)];
+  let a=[];
+  if(key==="youth"){
+   const stress=Math.max(0,Math.min(20,Math.round(4+R()*11+(age<18?2:0)))),bully=R()<.28?1:0,ace=Math.floor(R()*6),peer=R()<.34?1:0,td=Math.max(0,Math.min(30,Math.round(R()*9+peer*6+bully*2))),vd=Math.max(0,Math.min(30,Math.round(R()*5+peer*4))),support=Math.max(0,Math.min(20,Math.round(15-R()*9-bully*3))),p=sigmoid(-3.3+stress*.09+bully*.7+ace*.12+peer*.85+td*.09+vd*.1-support*.07);
+   a=[age,stress,bully,ace,peer,td,vd,support,region,R()<p?"Yes":"No",Math.max(0,Math.min(100,Math.round(85-stress*1.5-bully*8+support*.6+(R()-.5)*15)))];
+  }else if(key==="ncd"){
+   const bmi=+(18+R()*17).toFixed(1),bp=Math.round(105+R()*65),activity=Math.floor(R()*7),diet=Math.round(R()*10),smoke=R()<.22?1:0,cc=Math.floor(R()*4),adherence=Math.round(R()*10),p=sigmoid(-3.1+(age-45)*.025+(bmi-25)*.11+(bp-125)*.025-activity*.22+(cc*.5)+smoke*.65-adherence*.1);
+   a=[age,bmi,bp,activity,diet,smoke,cc,adherence,region,R()<p?"Yes":"No",Math.max(0,Math.min(100,Math.round(90-(bmi-22)*1.1-(bp-115)*.18+activity*1.3+adherence*.7+(R()-.5)*12)))];
+  }else if(key==="elderly"){
+   const mobility=Math.round(R()*10),fall=R()<.18?1:0,iso=R()<.3?1:0,support=Math.round(R()*10),hr=Math.round(58+R()*65),spo=Math.round(90+R()*10),cc=Math.floor(R()*5),p=sigmoid(-3.2+(age-70)*.055+(10-mobility)*.24+fall*1.2+iso*.65+(95-spo)*.14+cc*.35-support*.13);
+   a=[age,mobility,fall,iso,support,hr,spo,cc,region,R()<p?"Yes":"No",Math.max(0,Math.min(100,Math.round(65+mobility*2+support*1.5-fall*12-iso*7+(R()-.5)*12)))];
+  }else{
+   const stress=Math.round(R()*20),activity=Math.floor(R()*7),support=Math.round(R()*10),td=Math.floor(R()*15),cc=Math.floor(R()*4),safety=R()<.2?1:0,p=sigmoid(-3+stress*.07-activity*.2-support*.1+td*.08+cc*.45+safety*.9);
+   a=[age,stress,activity,support,td,cc,safety,region,R()<p?"Yes":"No",Math.max(0,Math.min(100,Math.round(88-stress+activity*1.5+support*1.3-cc*5-safety*8+(R()-.5)*12)))];
+  }
+  rows.push(a);
+ }
+ demoData={key,label:sc.label,headers:sc.headers,records:rows,seed:demoSeed,n};
+ return demoData;
+}
+function log(msg){const el=$("demoTrainingLog");el.textContent+="\n"+new Date().toLocaleTimeString()+" · "+msg;el.scrollTop=el.scrollHeight}
+function status(msg,pct){$("demoProgressText").textContent=msg;$("demoProgress").style.width=pct+"%"}
+function showResult(html){$("demoTrainingResult").innerHTML=html}
+function setDataLab(){
+ if(!demoData)throw Error("กรุณาสร้าง synthetic dataset ก่อน");
+ labSetData("TAI-TH_"+demoData.key+"_synthetic_seed_"+demoSeed,demoData.headers,demoData.records);
+ const target=demoData.headers.indexOf("needs_followup"),reg=demoData.headers.indexOf("wellbeing_score");
+ $("labClassTarget").value=target;labUpdatePositive();$("labPositive").value="Yes";$("labRegTarget").value=reg;
+ $("labK").value="3";$("labClusterAlgo").value="kmeans";$("labSupport").value="8";$("labConfidence").value="55";
+ if($("labSeed"))$("labSeed").value=String(demoSeed);
+ labTab("preprocess");
+ return {target,reg};
+}
+window.taiDemoGenerate=function(){
+ try{const d=generate();$("demoRows").textContent=d.n.toLocaleString();$("demoSeed").textContent=d.seed;$("demoDataMeta").textContent=d.headers.length+" variables · synthetic scenario: "+d.label;$("demoDatasetStatus").innerHTML="<b>Dataset ready:</b> "+d.label+" · "+d.n.toLocaleString()+" records · "+d.headers.length+" variables · Seed "+d.seed+" · generated locally";$("demoModels").textContent="0 / 8";demoTrained=0;status("สร้างข้อมูลสำเร็จ · พร้อมส่งเข้า DataLab",0);log("Generated "+d.n+" synthetic records for "+d.label);$("demoChecklist").textContent="✓ Synthetic data generated → ② Load DataLab → ③ Train and compare models → ④ Explore visualizations → ⑤ Generate report → ⑥ Walk through service modules.";return d}catch(e){showResult("Generation error: "+e.message)}
+};
+window.taiDemoOpenDataLab=function(){try{setDataLab();document.querySelector('[data-page="laboratory"]').click();log("Dataset loaded into DataLab; ready for model training")}catch(e){alert(e.message)}};
+window.taiDemoTrainClassification=function(){
+ try{setDataLab();document.querySelector('[data-page="laboratory"]').click();labTab("experiment");status("กำลังทำ stratified cross-validation เปรียบเทียบ Logistic Regression, Naive Bayes และ Random Forest",15);log("Starting stratified 5-fold model comparison");labRunExperiment();if(!window.labLastExperiment)throw Error($("labExperimentResult").textContent||"Experiment did not return a result");const e=window.labLastExperiment;demoTrained=3;$("demoModels").textContent=demoTrained+" / 8";status("Classification experiment complete",100);const rows=e.comparison.map(m=>"<tr><td>"+m.model+"</td><td>"+(m.accuracy*100).toFixed(1)+"%</td><td>"+(m.f1*100).toFixed(1)+"%</td><td>"+(m.auc*100).toFixed(1)+"%</td></tr>").join("");showResult("<b>Classification · "+e.validation+"</b><br>Target: "+e.target+" · n="+e.n+"<table><tr><th>Algorithm</th><th>Accuracy</th><th>F1</th><th>AUC</th></tr>"+rows+"</table><p>ผลเปรียบเทียบมาจาก out-of-fold predictions ในข้อมูลสังเคราะห์ · ใช้เพื่อสาธิตเท่านั้น</p>");log("Completed 3 classification algorithms; selected "+e.selectedModel);return e}catch(e){status("Classification training failed",0);log("ERROR: "+e.message);showResult("<b>Training error:</b> "+e.message)}
+};
+window.taiDemoTrainOther=function(){
+ try{if(!demoData)throw Error("Generate synthetic dataset first");setDataLab();document.querySelector('[data-page="laboratory"]').click();let done=[];
+ labTab("regression");labRunRegression();if(window.labLastModel?.type==="regression")done.push("Multiple Linear Regression");
+ labTab("clustering");labRunClustering();if(window.labLastModel?.type==="clustering")done.push("K-means");
+ labTab("association");labRunAssociation();if(window.labLastModel?.type==="association")done.push("Association Rules");
+ labTab("visualization");labDrawChart();done.push("Data Visualization");
+ demoTrained=Math.max(demoTrained,done.length+3);$("demoModels").textContent=demoTrained+" / 8";status("วิเคราะห์ Regression, Clustering, Association และ Visualization แล้ว",100);showResult("<b>Additional analytics completed</b><ul>"+done.map(x=>"<li>"+x+"</li>").join("")+"</ul><p>ดูผลรายละเอียดได้ในแต่ละแท็บของ DataLab และสร้างรายงานจาก Research Report Generator</p>");log("Completed: "+done.join(", "));return done}catch(e){status("Additional training failed",0);log("ERROR: "+e.message);showResult("<b>Analysis error:</b> "+e.message)}
+};
+window.taiDemoTrainAll=function(){
+ try{if(!demoData)window.taiDemoGenerate();status("กำลังเริ่ม pipeline",5);window.taiDemoTrainClassification();if(!window.labLastExperiment)throw Error("Classification experiment failed");status("กำลังวิเคราะห์ผลลัพธ์ต่อเนื่อง",65);window.taiDemoTrainOther();$("demoModels").textContent="8 / 8";status("Complete · ตรวจสอบผลและสร้างรายงานได้",100);$("demoChecklist").textContent="✓ Data generated → ✓ DataLab loaded → ✓ Classification model comparison → ✓ Regression / clustering / association → ✓ Visualization → ⑥ Generate report → ⑦ Demonstrate care and evaluation modules.";log("Full demonstration pipeline finished. No clinical decisions were made.");return true}catch(e){log("PIPELINE ERROR: "+e.message);showResult("<b>Pipeline stopped:</b> "+e.message);return false}
+};
+window.taiDemoReset=function(){demoData=null;demoTrained=0;$("demoRows").textContent="—";$("demoModels").textContent="0 / 8";$("demoDatasetStatus").textContent="Demo reset · สร้างชุดข้อมูลใหม่เพื่อเริ่มต้น";$("demoTrainingLog").textContent="[TAI-TH] Demo engine reset.";showResult("ยังไม่มีผล Train");status("รอเริ่มการทดลอง",0)};
+})();
+</script>
+</body>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
