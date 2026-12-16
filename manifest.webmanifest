@@ -1,0 +1,32 @@
+{
+  "name": "TAI-TH Elderly Safety & Emergency Response",
+  "short_name": "TAI-TH Safety",
+  "description": "ระบบติดตามความปลอดภัยและประสานการช่วยเหลือผู้สูงอายุ",
+  "id": "./",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7fb",
+  "theme_color": "#101d35",
+  "lang": "th",
+  "categories": [
+    "health",
+    "medical",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icons/tai-th-safety.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/tai-th-safety.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
