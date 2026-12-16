@@ -18,6 +18,7 @@ Use the existing `server.mjs` service and `render.yaml` deployment configuration
 - `DATABASE_URL`: PostgreSQL connection string (recommended; without it, event persistence is not durable).
 - `SMARTCARE_RESPONDERS_JSON`: synthetic responder roster for demonstration, then replace with governed responder records.
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`: Web Push credentials.
+- `DATABASE_URL`: required for durable Push subscription storage across service restarts; without it, subscriptions remain in memory only.
 - Optional notification providers: LINE and Twilio variables documented in `SMARTCARE-INTEGRATION.md`.
 
 Generate a VAPID key pair in a trusted development environment using the `web-push` package:
@@ -27,11 +28,11 @@ npx web-push generate-vapid-keys
 Keep the private key only in the backend environment. Never place it in GitHub Pages code or the manifest.
 
 ## Connect the installed app
-1. Deploy the backend and confirm `GET /api/smartcare/status` reports Web Push configured.
+1. Deploy the backend and confirm `GET /api/smartcare/status` reports `webPushConfigured: true` and `pushSubscriptionStorage: PostgreSQL persistent storage`.
 2. Open TAI-TH over HTTPS and install it on the caregiver/responder device.
 3. In Smart Care & Safety Network → Live Integration Gateway, enter the backend API URL, operator token and VAPID public key.
 4. Connect to the backend, select the responder ID, then choose **เปิดรับ Browser Push** and approve the browser permission.
-5. Trigger a synthetic test event and confirm it appears in the backend event queue and on the subscribed device.
+5. Trigger a synthetic test event and confirm it appears in the backend event queue and on the subscribed device. Re-register a device after changing its browser/site data; expired endpoints (HTTP 404/410) are removed automatically when delivery is attempted.
 
 ## Platform notes
 - Android/desktop Chromium: use the in-app install button when the browser offers installation.
