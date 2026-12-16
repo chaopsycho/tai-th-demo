@@ -4,7 +4,7 @@
 
 This repository contains a static dashboard and an optional Node.js API for the AI-MI counseling prototype, with youth tobacco care coordination and area-level spatial 8-color analytics.
 
-## Demo modules
+## Meeting demo — install TAI-TH Safety\n\nFor a participant-ready installation walkthrough and a 5-minute Smart Care simulation script, see [MEETING-DEMO-QUICKSTART.md](./MEETING-DEMO-QUICKSTART.md). The installable PWA is served from the GitHub Pages demo URL. Background Web Push remains conditional on backend/VAPID setup and end-to-end testing.\n\n## Demo modules
 1. Executive Overview
 2. Population Analytics
 3. AI / ML Laboratory
